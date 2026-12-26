@@ -23,6 +23,12 @@ jobs:
         with:
           gradle-version: '8.10'
 
+      - name: Fix Icon to True 512x512 PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          python3 -c "from PIL import Image; img=Image.open('app/src/main/res/mipmap-xxxhdpi/icon.png').convert('RGBA').resize((512,512)); img.save('app/src/main/res/mipmap-xxxhdpi/icon.png','PNG')"
+
       - name: Decode Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
