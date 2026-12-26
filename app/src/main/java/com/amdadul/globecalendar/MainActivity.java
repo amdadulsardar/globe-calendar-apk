@@ -55,10 +55,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Root layout: WebView on top, Banner Ad container cleanly below
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#14365C"));
+        root.setBackgroundColor(Color.parseColor("#0E2642"));
 
         webView = new WebView(this);
         LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
@@ -76,7 +75,7 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
 
         bannerContainer = new FrameLayout(this);
-        int bannerHeightPx = Math.round(54 * getResources().getDisplayMetrics().density);
+        int bannerHeightPx = Math.round(56 * getResources().getDisplayMetrics().density);
         LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, bannerHeightPx);
         bannerContainer.setLayoutParams(bannerParams);
@@ -85,6 +84,39 @@ public class MainActivity extends Activity {
         root.addView(webView);
         root.addView(bannerContainer);
         setContentView(root);
+
+        // Fix Android 15 Edge-to-Edge overlap for Status Bar & Bottom Navigation Bar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    android.graphics.Insets sys = insets.getInsets(
+                            android.view.WindowInsets.Type.systemBars()
+                            | android.view.WindowInsets.Type.displayCutout());
+                    v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+                    return android.view.WindowInsets.CONSUMED;
+                } else {
+                    v.setPadding(
+                            insets.getSystemWindowInsetLeft(),
+                            insets.getSystemWindowInsetTop(),
+                            insets.getSystemWindowInsetRight(),
+                            insets.getSystemWindowInsetBottom());
+                    return insets.consumeSystemWindowInsets();
+                }
+            });
+            root.requestApplyInsets();
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.view.WindowInsetsController ctrl = getWindow().getInsetsController();
+            if (ctrl != null) {
+                ctrl.setSystemBarsAppearance(0,
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().setStatusBarColor(Color.parseColor("#0E2642"));
+            getWindow().setNavigationBarColor(Color.parseColor("#1A202C"));
+        }
 
         initUnityAds();
         checkNetworkGate();
@@ -272,7 +304,6 @@ public class MainActivity extends Activity {
 
         if (!isRewardedLoaded) {
             loadRewardedAd();
-            // Do not freeze user if ad is still warming up; proceed cleanly
             mainHandler.postDelayed(() -> notifyJsAdDone(false), 1200);
             return;
         }
