@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     private static final String UNITY_GAME_ID = "800560680";
     private static final String BANNER_PLACEMENT = "Banner_Android";
     private static final String REWARDED_PLACEMENT = "Rewarded_Android";
-    private static final boolean TEST_ADS = true; // Test on phone first; set false for final release!
+    private static final boolean TEST_ADS = false; // FINAL RELEASE MODE
     private static final long GRACE_PERIOD_MS = 4200L;
 
     private WebView webView;
@@ -85,7 +85,6 @@ public class MainActivity extends Activity {
         root.addView(bannerContainer);
         setContentView(root);
 
-        // Fix Android 15 Edge-to-Edge overlap for Status Bar & Bottom Navigation Bar
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -158,9 +157,6 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    // ==========================================
-    // NETWORK GATE (With 4.2s Ad Grace Period)
-    // ==========================================
     private boolean isInternetAvailable() {
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm == null) return false;
@@ -183,12 +179,8 @@ public class MainActivity extends Activity {
             showOfflineDialog();
         } else if (networkDialog != null && networkDialog.isShowing()) {
             networkDialog.dismiss();
-            if (unityInitialized && !isRewardedLoaded && !isRewardedLoading) {
-                loadRewardedAd();
-            }
-            if (unityInitialized && bannerView == null) {
-                loadBannerAd();
-            }
+            if (unityInitialized && !isRewardedLoaded && !isRewardedLoading) loadRewardedAd();
+            if (unityInitialized && bannerView == null) loadBannerAd();
         }
     }
 
@@ -218,9 +210,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ==========================================
-    // UNITY ADS 4.16.6 (BANNER + REWARDED VIDEO)
-    // ==========================================
     private void initUnityAds() {
         UnityAds.initialize(getApplicationContext(), UNITY_GAME_ID, TEST_ADS, new IUnityAdsInitializationListener() {
             @Override
@@ -235,9 +224,7 @@ public class MainActivity extends Activity {
             @Override
             public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
                 mainHandler.postDelayed(() -> {
-                    if (!unityInitialized && isInternetAvailable()) {
-                        initUnityAds();
-                    }
+                    if (!unityInitialized && isInternetAvailable()) initUnityAds();
                 }, 5000);
             }
         });
@@ -302,12 +289,28 @@ public class MainActivity extends Activity {
             return;
         }
 
-        if (!isRewardedLoaded) {
-            loadRewardedAd();
-            mainHandler.postDelayed(() -> notifyJsAdDone(false), 1200);
+        if (isRewardedLoaded) {
+            launchRewardedAd();
             return;
         }
 
+        loadRewardedAd();
+        waitAndShowRewarded(0);
+    }
+
+    private void waitAndShowRewarded(int attempt) {
+        if (isRewardedLoaded) {
+            launchRewardedAd();
+            return;
+        }
+        if (attempt >= 10) {
+            notifyJsAdDone(false);
+            return;
+        }
+        mainHandler.postDelayed(() -> waitAndShowRewarded(attempt + 1), 500);
+    }
+
+    private void launchRewardedAd() {
         isAdShowing = true;
         isRewardedLoaded = false;
 
