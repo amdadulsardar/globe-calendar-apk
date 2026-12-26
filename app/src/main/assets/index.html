@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Globe Calendar</title>
+  <style>
+    :root {
+      --navy: #14365c;
+      --navy-dark: #0e2642;
+      --cream: #faf6ec;
+      --card-bg: #fffdf7;
+      --gold: #d9a441;
+      --gold-soft: #f5ebd1;
+      --maroon: #8c2323;
+      --text-dark: #1a2433;
+      --text-muted: #5f6c7b;
+      --border-soft: #e6dec8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", "Noto Sans Arabic", sans-serif;
+      background: #e9e4d8;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+      padding-bottom: 72px;
+    }
+
+    .top-header {
+      background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #fff;
+      padding: 12px 14px 48px 14px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      position: relative;
+    }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .app-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; text-align: center; flex: 1; }
+
+    .filter-row { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .pill-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hero-card {
+      background: var(--card-bg);
+      margin: -34px 14px 12px 14px;
+      border-radius: 18px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(20, 54, 92, 0.12);
+      border: 1px solid var(--border-soft);
+      position: relative;
+      z-index: 2;
+    }
+
+    .live-clock { font-size: 34px; font-weight: 800; color: #111827; letter-spacing: -0.5px; line-height: 1.1; }
+    .live-clock span.ampm { font-size: 15px; font-weight: 700; color: var(--text-muted); margin-left: 3px; }
+    .hero-eng-date { font-size: 15px; font-weight: 700; color: var(--navy); margin-top: 5px; }
+    .hero-sub-dates { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+    .hero-holiday-pill {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--gold-soft);
+      color: #6b4c10;
+      border: 1px solid #e2c583;
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 14px 8px 14px;
+      gap: 6px;
+    }
+
+    .nav-arrow {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--navy);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .month-title-box {
+      text-align: center;
+      flex: 1;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 10px;
+    }
+    .month-title-box:hover { background: rgba(20, 54, 92, 0.06); }
+    .month-main { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .month-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+    .quick-today-btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .calendar-wrap { padding: 0 12px; }
+    .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 5px; }
+    .weekday {
+      text-align: center;
+      padding: 5px 2px;
+      border-radius: 8px;
+      background: #efe9d8;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-dark);
+    }
+    .weekday.sun { color: #a12626; background: #f6e4e1; }
+    .weekday.fri { color: #1d6b3a; background: #e1f2e7; }
+
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+
+    .day-cell {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      min-height: 54px;
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+    }
+    .day-cell:active { transform: scale(0.96); }
+    .day-cell.empty { background: rgba(255,255,255,0.4); border-style: dashed; cursor: default; }
+    .day-cell.has-event { background: #fdf6e4; border-color: #e3c47d; }
+    .day-cell.selected {
+      background: var(--maroon);
+      border-color: #6b1414;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(140, 35, 35, 0.35);
+    }
+    .day-cell.is-today:not(.selected) { border: 2px solid var(--navy); }
+
+    .day-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .eng-num { font-size: 16px; font-weight: 800; line-height: 1; }
+    .event-marker { font-size: 9px; line-height: 1; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; }
+    .day-cell.selected .dot { background: #ffd86b; }
+    .day-bottom { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 600; opacity: 0.85; margin-top: 3px; }
+
+    .events-card {
+      background: var(--card-bg);
+      margin: 12px 14px 10px 14px;
+      border-radius: 16px;
+      padding: 13px 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .events-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .events-title { font-size: 12px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
+    .history-quick-btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .event-item { padding: 8px 0; border-bottom: 1px dashed #e6dec8; }
+    .event-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .event-name { font-size: 14px; font-weight: 800; color: #1f2937; }
+    .event-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .country-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .country-tag {
+      background: #f1ece0;
+      border: 1px solid #dfd6c1;
+      color: #2f3b4a;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .no-event-box { font-size: 13px; color: var(--text-muted); text-align: center; padding: 10px 4px; }
+
+    .banner-ad-zone {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 62px;
+      background: #1a202c;
+      border-top: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 4px;
+    }
+    .banner-placeholder {
+      width: 320px;
+      height: 50px;
+      background: linear-gradient(90deg, #2d3748, #3b4963);
+      border: 1px dashed #a0aec0;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.4px;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 56px;
+      right: 14px;
+      background: #fff;
+      color: var(--text-dark);
+      border-radius: 14px;
+      width: 265px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      border: 1px solid var(--border-soft);
+      z-index: 100;
+      display: none;
+      overflow: hidden;
+    }
+    .dropdown-menu.open { display: block; }
+    .menu-item {
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f1ece0;
+      cursor: pointer;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: #faf6ec; }
+    .ad-badge { background: #fde68a; color: #92400e; font-size: 9.5px; padding: 2px 6px; border-radius: 6px; font-weight: 800; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 35, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fffdf7;
+      width: 100%;
+      max-width: 390px;
+      max-height: 82vh;
+      border-radius: 18px;
+      padding: 18px;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+      border: 1px solid var(--border-soft);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .modal-title { font-size: 15.5px; font-weight: 800; color: var(--navy); }
+    .close-btn { background: #efe9d8; border: none; width: 30px; height: 30px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+
+    .country-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .country-option.active { border-color: var(--navy); background: #eef4fb; }
+    .search-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; margin-bottom: 10px; }
+
+    .history-body {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #2d3748;
+      background: #f8f4e8;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .year-chip {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+      text-align: center;
+    }
+    .year-chip.active { background: var(--navy); color: #fff; }
+
+    .rtl { direction: rtl; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+  <header class="top-header">
+    <div class="top-bar">
+      <button class="icon-btn" id="btnSearch" title="Search">🔍</button>
+      <div class="app-title" id="uiAppTitle">GLOBE CALENDAR 2026</div>
+      <button class="icon-btn" id="btnMenu" title="Menu">⋮</button>
+    </div>
+
+    <div class="filter-row">
+      <button class="pill-btn" id="btnCountrySelect">
+        🌍 <span id="uiSelectedCountry">All Countries / Global View</span> ▾
+      </button>
+      <button class="pill-btn" id="btnLangSelect">
+        🗣️ <span id="uiSelectedLang">English</span>
+      </button>
+    </div>
+
+    <div class="dropdown-menu" id="threeDotMenu">
+      <div class="menu-item" id="menuWhyDay">
+        <span>📖 <span data-i18n="menuHistory">Why This Day? (Origin)</span></span>
+      </div>
+      <div class="menu-item" id="menuCountryLang">
+        <span>🌍 <span data-i18n="menuCountryLang">Country & Language</span></span>
+        <span class="ad-badge">VIDEO AD</span>
+      </div>
+      <div class="menu-item" id="menuJumpYear">
+        <span>📅 <span data-i18n="menuJumpYear">Jump to Any Year (2027-2050)</span></span>
+      </div>
+      <div class="menu-item" id="menuHijriAdjust">
+        <span>🌙 <span data-i18n="menuHijri">Hijri Adjust</span>: <b id="hijriOffsetLabel">0</b>d</span>
+      </div>
+      <div class="menu-item" id="menuAbout">
+        <span>ℹ️ <span data-i18n="menuAbout">About App</span></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-card">
+    <div class="live-clock" id="liveClock">12:00 <span class="ampm">PM</span></div>
+    <div class="hero-eng-date" id="heroEngDate">Friday, January 1, 2027</div>
+    <div class="hero-sub-dates" id="heroSubDates">বাংলা: ১৭ পৌষ ১৪৩৩ | Hijri: 22 Rajab 1448</div>
+    <div class="hero-holiday-pill" id="heroHolidayPill">🎉 Event</div>
+  </section>
+
+  <div class="month-header">
+    <button class="nav-arrow" id="prevMonth">◀</button>
+    <div class="month-title-box" id="monthTitleBox" title="Tap to change year">
+      <div class="month-main" id="monthMainTitle">JANUARY 2027 ▾</div>
+      <div class="month-sub" id="monthSubTitle">পৌষ - মাঘ ১৪৩৩ | Rajab - Sha'ban 1448</div>
+    </div>
+    <button class="quick-today-btn" id="btnJumpToday">Today</button>
+    <button class="nav-arrow" id="nextMonth">▶</button>
+  </div>
+
+  <div class="calendar-wrap">
+    <div class="weekdays" id="weekdaysRow"></div>
+    <div class="days-grid" id="daysGrid"></div>
+  </div>
+
+  <section class="events-card">
+    <div class="events-header">
+      <div class="events-title" id="uiEventsHeader">HOLIDAYS & EVENTS ON THIS DAY</div>
+      <button class="history-quick-btn" id="btnQuickHistory">📖 Why This Day?</button>
+    </div>
+    <div id="eventsContainer"></div>
+  </section>
+
+  <div class="banner-ad-zone">
+    <div class="banner-placeholder">UNITY BANNER AD SPACE (320 × 50)</div>
+  </div>
+</div>
+
+<!-- Modal: Why This Day -->
+<div class="modal-backdrop" id="modalHistory">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="historyModalTitle">📖 Why This Day?</div>
+      <button class="close-btn" onclick="closeModal('modalHistory')">✕</button>
+    </div>
+    <div id="historyModalContent"></div>
+  </div>
+</div>
+
+<!-- Modal: Country & Language Selector (All 195 Countries) -->
+<div class="modal-backdrop" id="modalCountry">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="countryModalTitle">🌍 Select Country & Language</div>
+      <button class="close-btn" onclick="closeModal('modalCountry')">✕</button>
+    </div>
+    <p id="countryModalHint" style="font-size:12px; color:#5f6c7b; margin-bottom:10px;">
+      Choose any country to translate the entire app & event stories into your language while keeping all global knowledge visible.
+    </p>
+    <input type="text" class="search-input" id="countrySearchInput" placeholder="Search 195 countries..." />
+    <div id="countryListContainer"></div>
+  </div>
+</div>
+
+<!-- Modal: Search Holidays -->
+<div class="modal-backdrop" id="modalSearch">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="searchModalTitle">🔍 Search Holidays & Events</div>
+      <button class="close-btn" onclick="closeModal('modalSearch')">✕</button>
+    </div>
+    <input type="text" class="search-input" id="holidaySearchInput" placeholder="Search holiday or country..." />
+    <div id="searchResultsContainer"></div>
+  </div>
+</div>
+
+<!-- Modal: Jump to Any Year -->
+<div class="modal-backdrop" id="modalYear">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="yearModalTitle">📅 Select Any Year</div>
+      <button class="close-btn" onclick="closeModal('modalYear')">✕</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="number" class="search-input" id="customYearInput" min="1950" max="2100" value="2027" style="margin-bottom:0;" />
+      <button class="history-quick-btn" id="btnGoCustomYear" style="padding:0 16px;">Go</button>
+    </div>
+    <div class="year-grid" id="quickYearsGrid"></div>
+  </div>
+</div>
+
+<!-- Modal: Simulated Video Ad -->
+<div class="modal-backdrop" id="modalAdSim">
+  <div class="modal-box" style="text-align:center; background:#0f172a; color:#fff; border-color:#334155;">
+    <div style="font-size:13px; color:#fbbf24; font-weight:800; margin-bottom:8px;">🎬 UNITY REWARDED VIDEO AD (PREVIEW)</div>
+    <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;" id="adSimText">Translating...</p>
+    <div style="font-size:26px; font-weight:800; color:#38bdf8;" id="adCountdown">3</div>
+    <p style="font-size:11px; color:#94a3b8; margin-top:8px;">(Real Unity Ads 4.16.6 will play here on Android APK)</p>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 1. UI DICTIONARIES + AUTO-TRANSLATOR
+  // ==========================================
+  const I18N = {
+    en: {
+      appTitleBase: "GLOBE CALENDAR",
+      todayBtn: "Today",
+      eventsHeader: "HOLIDAYS & EVENTS ON THIS DAY",
+      whyBtn: "📖 Why This Day?",
+      menuHistory: "Why This Day? (Origin)",
+      menuCountryLang: "Country & Language",
+      menuJumpYear: "Jump to Any Year",
+      menuHijri: "Hijri Adjust",
+      menuAbout: "About App",
+      noEvents: "No major global holiday recorded on this date.",
+      noHistoryDetail: "No major international holiday recorded on this date yet. Tap any highlighted gold/maroon date to read its origin story!",
+      globalHoliday: "Event",
+      allCountries: "All Countries / Global View",
+      historyModalTitle: "📖 Why This Day? (Origin & History)",
+      countryModalTitle: "🌍 Select Country & Language (195+)",
+      countryModalHint: "Choose any country to translate the entire app & all world holiday stories into your language.",
+      countrySearchPh: "Search 195 countries (e.g. Bangladesh, USA, Japan...)",
+      searchModalTitle: "🔍 Search Holidays & Events",
+      searchPh: "Search holiday or country name...",
+      yearModalTitle: "📅 Jump to Any Year (Forever Calendar)",
+      aboutTitle: "ℹ️ About Globe Calendar",
+      aboutBody: "Evergreen Globe Calendar automatically updates every year (2027, 2028, 2029, 2030+). Combines Gregorian, Revised Bangla, and Hijri calendars with global holiday origins & multi-language translation.",
+      translating: "Translating into your language...",
+      langName: "English"
+    },
+    bn: {
+      appTitleBase: "গ্লোব ক্যালেন্ডার",
+      todayBtn: "আজ",
+      eventsHeader: "এই দিনের উৎসব ও দিবসসমূহ",
+      whyBtn: "📖 কেন এই দিবস?",
+      menuHistory: "উৎসবের ইতিহাস ও জন্মকথা",
+      menuCountryLang: "দেশ ও ভাষা পরিবর্তন",
+      menuJumpYear: "যেকোনো সাল দেখুন",
+      menuHijri: "হিজরি তারিখ সমন্বয়",
+      menuAbout: "অ্যাপ সম্পর্কে",
+      noEvents: "এই তারিখে প্রধান কোনো সরকারি ছুটি বা আন্তর্জাতিক দিবস নেই।",
+      noHistoryDetail: "এই তারিখে প্রধান কোনো আন্তর্জাতিক উৎসবের তথ্য নেই। ইতিহাস পড়তে ক্যালেন্ডারের রঙিন/হাইলাইট করা তারিখ সিলেক্ট করুন!",
+      globalHoliday: "দিবস",
+      allCountries: "সব দেশ / গ্লোবাল ভিউ",
+      historyModalTitle: "📖 কেন এই দিবস? (ইতিহাস ও জন্মকথা)",
+      countryModalTitle: "🌍 আপনার দেশ ও ভাষা সিলেক্ট করুন (১৯৫+ দেশ)",
+      countryModalHint: "আপনার দেশ সিলেক্ট করলে পুরো অ্যাপ এবং বিশ্বের সব দেশের উৎসবের ইতিহাস আপনার ভাষায় অনুবাদ হয়ে যাবে।",
+      countrySearchPh: "১৯৫টি দেশের মধ্যে খুঁজুন (যেমন: Bangladesh, Saudi, India...)",
+      searchModalTitle: "🔍 উৎসব ও দিবস খুঁজুন",
+      searchPh: "উৎসব বা দেশের নাম লিখুন...",
+      yearModalTitle: "📅 যেকোনো সাল দেখুন (চিরস্থায়ী ক্যালেন্ডার)",
+      aboutTitle: "ℹ️ গ্লোব ক্যালেন্ডার সম্পর্কে",
+      aboutBody: "এই চিরস্থায়ী গ্লোব ক্যালেন্ডার ২০২৭, ২০২৮, ২০২৯, ২০৩০—প্রতিটি বছরে অটোমেটিক আপডেট হবে! এতে ইংরেজি, বাংলা ও হিজরি ক্যালেন্ডারের পাশাপাশি বিশ্বের সব দেশের উৎসবের জন্মকথা ও বহু-ভাষা অনুবাদ সুবিধা রয়েছে।",
+      translating: "বাংলায় লোড হচ্ছে...",
+      langName: "বাংলা"
+    },
+    ar: {
+      appTitleBase: "التقويم العالمي",
+      todayBtn: "اليوم",
+      eventsHeader: "أحداث وأعياد هذا اليوم",
+      whyBtn: "📖 أصل المناسبة",
+      menuHistory: "تاريخ وقصة المناسبة",
+      menuCountryLang: "الدولة واللغة",
+      menuJumpYear: "الانتقال لأي سنة",
+      menuHijri: "تعديل الهجري",
+      menuAbout: "حول التطبيق",
+      noEvents: "لا توجد عطلة رسمية كبرى مسجلة في هذا التاريخ.",
+      noHistoryDetail: "لا توجد مناسبة عالمية مسجلة في هذا التاريخ. اختر أي يوم ملون لقراءة قصته وتاريخه.",
+      globalHoliday: "مناسبة",
+      allCountries: "جميع الدول / عرض عالمي",
+      historyModalTitle: "📖 لماذا هذا اليوم؟ (الأصل والتاريخ)",
+      countryModalTitle: "🌍 اختر الدولة واللغة (195+ دولة)",
+      countryModalHint: "اختر دولتك لترجمة التطبيق وقصص المناسبات العالمية إلى لغتك تلقائياً.",
+      countrySearchPh: "ابحث عن دولة...",
+      searchModalTitle: "🔍 البحث عن الأعياد والمناسبات",
+      searchPh: "اكتب اسم المناسبة أو الدولة...",
+      yearModalTitle: "📅 اختر أي سنة",
+      aboutTitle: "ℹ️ حول التقويم العالمي",
+      aboutBody: "يتحدث التقويم العالمي تلقائياً كل عام (2027، 2028، 2029+) ويجمع بين التقويم الميلادي والبنغالي والهجري مع قصص المناسبات العالمية.",
+      translating: "جارٍ الترجمة إلى العربية...",
+      langName: "العربية"
+    },
+    hi: {
+      appTitleBase: "ग्लोब कैलेंडर",
+      todayBtn: "आज",
+      eventsHeader: "इस दिन के त्योहार और दिवस",
+      whyBtn: "📖 इसका इतिहास?",
+      menuHistory: "आज के दिन का इतिहास",
+      menuCountryLang: "देश और भाषा चुनें",
+      menuJumpYear: "कोई भी वर्ष देखें",
+      menuHijri: "हिजरी समायोजन",
+      menuAbout: "ऐप के बारे में",
+      noEvents: "इस तिथि को कोई बड़ा अवकाश दर्ज नहीं है।",
+      noHistoryDetail: "इस तिथि को कोई बड़ा अंतर्राष्ट्रीय त्योहार नहीं है। इतिहास पढ़ने के लिए कोई रंगीन तिथि चुनें।",
+      globalHoliday: "दिवस",
+      allCountries: "सभी देश / ग्लोबल व्यू",
+      historyModalTitle: "📖 यह दिन क्यों मनाया जाता है?",
+      countryModalTitle: "🌍 देश और भाषा चुनें (195+ देश)",
+      countryModalHint: "अपना देश चुनें ताकि पूरा ऐप और विश्व के त्योहारों का इतिहास आपकी भाषा में दिखे।",
+      countrySearchPh: "देश खोजें...",
+      searchModalTitle: "🔍 त्योहार और दिवस खोजें",
+      searchPh: "त्योहार या देश का नाम लिखें...",
+      yearModalTitle: "📅 कोई भी वर्ष चुनें",
+      aboutTitle: "ℹ️ ग्लोब कैलेंडर के बारे में",
+      aboutBody: "यह कैलेंडर हर साल (2027, 2028, 2029+) अपने आप अपडेट होता है और इसमें अंग्रेजी, बंगाली और हिजरी कैलेंडर के साथ विश्व के त्योहारों का इतिहास है।",
+      translating: "हिन्दी में अनुवाद हो रहा है...",
+      langName: "हिन्दी"
+    }
+  };
+
+  // ==========================================
+  // 2. ALL 195+ COUNTRIES
+  // ==========================================
+  const RAW_COUNTRIES = [
+    ["ALL","All Countries / Global View","🌍","en"],
+    ["AF","Afghanistan","🇦🇫","fa"],["AL","Albania","🇦🇱","sq"],["DZ","Algeria","🇩🇿","ar"],["AD","Andorra","🇦🇩","ca"],
+    ["AO","Angola","🇦🇴","pt"],["AG","Antigua and Barbuda","🇦🇬","en"],["AR","Argentina","🇦🇷","es"],["AM","Armenia","🇦🇲","hy"],
+    ["AU","Australia","🇦🇺","en"],["AT","Austria","🇦🇹","de"],["AZ","Azerbaijan","🇦🇿","az"],["BS","Bahamas","🇧🇸","en"],
+    ["BH","Bahrain","🇧🇭","ar"],["BD","Bangladesh (বাংলাদেশ)","🇧🇩","bn"],["BB","Barbados","🇧🇧","en"],["BY","Belarus","🇧🇾","be"],
+    ["BE","Belgium","🇧🇪","fr"],["BZ","Belize","🇧🇿","en"],["BJ","Benin","🇧🇯","fr"],["BT","Bhutan","🇧🇹","dz"],
+    ["BO","Bolivia","🇧🇴","es"],["BA","Bosnia and Herzegovina","🇧🇦","bs"],["BW","Botswana","🇧🇼","en"],["BR","Brazil","🇧🇷","pt"],
+    ["BN","Brunei","🇧🇳","ms"],["BG","Bulgaria","🇧🇬","bg"],["BF","Burkina Faso","🇧🇫","fr"],["BI","Burundi","🇧🇮","fr"],
+    ["CV","Cabo Verde","🇨🇻","pt"],["KH","Cambodia","🇰🇭","km"],["CM","Cameroon","🇨🇲","fr"],["CA","Canada","🇨🇦","en"],
+    ["CF","Central African Republic","🇨🇫","fr"],["TD","Chad","🇹🇩","fr"],["CL","Chile","🇨🇱","es"],["CN","China","🇨🇳","zh-CN"],
+    ["CO","Colombia","🇨🇴","es"],["KM","Comoros","🇰🇲","ar"],["CG","Congo","🇨🇬","fr"],["CD","Congo (DR)","🇨🇩","fr"],
+    ["CR","Costa Rica","🇨🇷","es"],["HR","Croatia","🇭🇷","hr"],["CU","Cuba","🇨🇺","es"],["CY","Cyprus","🇨🇾","el"],
+    ["CZ","Czechia (Czech Republic)","🇨🇿","cs"],["DK","Denmark","🇩🇰","da"],["DJ","Djibouti","🇩🇯","fr"],["DM","Dominica","🇩🇲","en"],
+    ["DO","Dominican Republic","🇩🇴","es"],["EC","Ecuador","🇪🇨","es"],["EG","Egypt","🇪🇬","ar"],["SV","El Salvador","🇸🇻","es"],
+    ["GQ","Equatorial Guinea","🇬🇶","es"],["ER","Eritrea","🇪🇷","ti"],["EE","Estonia","🇪🇪","et"],["SZ","Eswatini","🇸🇿","en"],
+    ["ET","Ethiopia","🇪🇹","am"],["FJ","Fiji","🇫🇯","en"],["FI","Finland","🇫🇮","fi"],["FR","France","🇫🇷","fr"],
+    ["GA","Gabon","🇬🇦","fr"],["GM","Gambia","🇬🇲","en"],["GE","Georgia","🇬🇪","ka"],["DE","Germany","🇩🇪","de"],
+    ["GH","Ghana","🇬🇭","en"],["GR","Greece","🇬🇷","el"],["GD","Grenada","🇬🇩","en"],["GT","Guatemala","🇬🇹","es"],
+    ["GN","Guinea","🇬🇳","fr"],["GW","Guinea-Bissau","🇬🇼","pt"],["GY","Guyana","🇬🇾","en"],["HT","Haiti","🇭🇹","ht"],
+    ["HN","Honduras","🇭🇳","es"],["HU","Hungary","🇭🇺","hu"],["IS","Iceland","🇮🇸","is"],["IN","India (भारत)","🇮🇳","hi"],
+    ["ID","Indonesia","🇮🇩","id"],["IR","Iran","🇮🇷","fa"],["IQ","Iraq","🇮🇶","ar"],["IE","Ireland","🇮🇪","en"],
+    ["IL","Israel","🇮🇱","he"],["IT","Italy","🇮🇹","it"],["CI","Ivory Coast","🇨🇮","fr"],["JM","Jamaica","🇯🇲","en"],
+    ["JP","Japan (日本)","🇯🇵","ja"],["JO","Jordan","🇯🇴","ar"],["KZ","Kazakhstan","🇰🇿","kk"],["KE","Kenya","🇰🇪","sw"],
+    ["KI","Kiribati","🇰🇮","en"],["KW","Kuwait","🇰🇼","ar"],["KG","Kyrgyzstan","🇰🇬","ky"],["LA","Laos","🇱🇦","lo"],
+    ["LV","Latvia","🇱🇻","lv"],["LB","Lebanon","🇱🇧","ar"],["LS","Lesotho","🇱🇸","en"],["LR","Liberia","🇱🇷","en"],
+    ["LY","Libya","🇱🇾","ar"],["LI","Liechtenstein","🇱🇮","de"],["LT","Lithuania","🇱🇹","lt"],["LU","Luxembourg","🇱🇺","fr"],
+    ["MG","Madagascar","🇲🇬","mg"],["MW","Malawi","🇲🇼","en"],["MY","Malaysia","🇲🇾","ms"],["MV","Maldives","🇲🇻","dv"],
+    ["ML","Mali","🇲🇱","fr"],["MT","Malta","🇲🇹","mt"],["MH","Marshall Islands","🇲🇭","en"],["MR","Mauritania","🇲🇷","ar"],
+    ["MU","Mauritius","🇲🇺","en"],["MX","Mexico","🇲🇽","es"],["FM","Micronesia","🇫🇲","en"],["MD","Moldova","🇲🇩","ro"],
+    ["MC","Monaco","🇲🇨","fr"],["MN","Mongolia","🇲🇳","mn"],["ME","Montenegro","🇲🇪","sr"],["MA","Morocco","🇲🇦","ar"],
+    ["MZ","Mozambique","🇲🇿","pt"],["MM","Myanmar","🇲🇲","my"],["NA","Namibia","🇳🇦","en"],["NR","Nauru","🇳🇷","en"],
+    ["NP","Nepal","🇳🇵","ne"],["NL","Netherlands","🇳🇱","nl"],["NZ","New Zealand","🇳🇿","en"],["NI","Nicaragua","🇳🇮","es"],
+    ["NE","Niger","🇳🇪","fr"],["NG","Nigeria","🇳🇬","en"],["KP","North Korea","🇰🇵","ko"],["MK","North Macedonia","🇲🇰","mk"],
+    ["NO","Norway","🇳🇴","no"],["OM","Oman","🇴🇲","ar"],["PK","Pakistan (پاکستان)","🇵🇰","ur"],["PW","Palau","🇵🇼","en"],
+    ["PS","Palestine","🇵🇸","ar"],["PA","Panama","🇵🇦","es"],["PG","Papua New Guinea","🇵🇬","en"],["PY","Paraguay","🇵🇾","es"],
+    ["PE","Peru","🇵🇪","es"],["PH","Philippines","🇵🇭","tl"],["PL","Poland","🇵🇱","pl"],["PT","Portugal","🇵🇹","pt"],
+    ["QA","Qatar","🇶🇦","ar"],["RO","Romania","🇷🇴","ro"],["RU","Russia","🇷🇺","ru"],["RW","Rwanda","🇷🇼","rw"],
+    ["KN","Saint Kitts and Nevis","🇰🇳","en"],["LC","Saint Lucia","🇱🇨","en"],["VC","Saint Vincent","🇻🇨","en"],
+    ["WS","Samoa","🇼🇸","sm"],["SM","San Marino","🇸🇲","it"],["ST","Sao Tome and Principe","🇸🇹","pt"],["SA","Saudi Arabia (السعودية)","🇸🇦","ar"],
+    ["SN","Senegal","🇸🇳","fr"],["RS","Serbia","🇷🇸","sr"],["SC","Seychelles","🇸🇨","en"],["SL","Sierra Leone","🇸🇱","en"],
+    ["SG","Singapore","🇸🇬","en"],["SK","Slovakia","🇸🇰","sk"],["SI","Slovenia","🇸🇮","sl"],["SB","Solomon Islands","🇸🇧","en"],
+    ["SO","Somalia","🇸🇴","so"],["ZA","South Africa","🇿🇦","en"],["KR","South Korea","🇰🇷","ko"],["SS","South Sudan","🇸🇸","en"],
+    ["ES","Spain","🇪🇸","es"],["LK","Sri Lanka","🇱🇰","si"],["SD","Sudan","🇸🇩","ar"],["SR","Suriname","🇸🇷","nl"],
+    ["SE","Sweden","🇸🇪","sv"],["CH","Switzerland","🇨🇭","de"],["SY","Syria","🇸🇾","ar"],["TW","Taiwan","🇹🇼","zh-TW"],
+    ["TJ","Tajikistan","🇹🇯","tg"],["TZ","Tanzania","🇹🇿","sw"],["TH","Thailand","🇹🇭","th"],["TL","Timor-Leste","🇹🇱","pt"],
+    ["TG","Togo","🇹🇬","fr"],["TO","Tonga","🇹🇴","en"],["TT","Trinidad and Tobago","🇹🇹","en"],["TN","Tunisia","🇹🇳","ar"],
+    ["TR","Turkey (Türkiye)","🇹🇷","tr"],["TM","Turkmenistan","🇹🇲","tk"],["TV","Tuvalu","🇹🇻","en"],["UG","Uganda","🇺🇬","en"],
+    ["UA","Ukraine","🇺🇦","uk"],["AE","United Arab Emirates","🇦🇪","ar"],["GB","United Kingdom","🇬🇧","en"],["US","United States","🇺🇸","en"],
+    ["UY","Uruguay","🇺🇾","es"],["UZ","Uzbekistan","🇺🇿","uz"],["VU","Vanuatu","🇻🇺","en"],["VA","Vatican City","🇻🇦","it"],
+    ["VE","Venezuela","🇻🇪","es"],["VN","Vietnam","🇻🇳","vi"],["YE","Yemen","🇾🇪","ar"],["ZM","Zambia","🇿🇲","en"],
+    ["ZW","Zimbabwe","🇿🇼","en"]
+  ];
+  const COUNTRIES = RAW_COUNTRIES.map(r => ({ code: r[0], name: r[1], flag: r[2], lang: r[3] }));
+
+  // ==========================================
+  // 3. EVERGREEN EVENTS ENGINE (WORKS EVERY YEAR FOREVER!)
+  // ==========================================
+  // A) Fixed Annual Solar Dates ("MM-DD")
+  const RECURRING_SOLAR = {
+    "01-01": [{
+      title: "New Year's Day", titleBn: "ইংরেজি নববর্ষ",
+      countries: ["ALL","US","BD","GB","SA","IN","AU","JP","FR","ES","ID","TR","CA","AE","DE","BR","RU"],
+      countryText: "190+ Countries (Worldwide Public Holiday)", countryTextBn: "১৯০+ দেশ (বিশ্বব্যাপী সরকারি ও ব্যাংক ছুটি)",
+      type: "Global Public Holiday", typeBn: "বিশ্বব্যাপী সরকারি ছুটি",
+      history: "In 45 BCE, Roman Emperor Julius Caesar established January 1 as the start of the year honoring Janus, the Roman god of beginnings. In 1582, the Gregorian calendar preserved January 1 as the global New Year.",
+      historyBn: "খ্রিস্টপূর্ব ৪৫ অব্দে রোমান সম্রাট জুলিয়াস সিজার রোমান দেবতা 'জানুস'-এর সম্মানার্থে ১ জানুয়ারিকে বছরের প্রথম দিন ঘোষণা করেন। ১৫৮২ সালে আধুনিক গ্রেগরিয়ান ক্যালেন্ডারেও দিনটি বিশ্বব্যাপী নববর্ষ হিসেবে স্থায়ী করা হয়।"
+    }],
+    "01-07": [{
+      title: "Orthodox Christmas Day", titleBn: "অর্থোডক্স ক্রিসমাস",
+      countries: ["ALL","RU","EG","ET","GR","RS","UA"],
+      countryText: "Russia, Egypt, Ethiopia, Greece, Serbia & Eastern Europe", countryTextBn: "রাশিয়া, মিশর, ইথিওপিয়া, গ্রিস, সার্বিয়া ও পূর্ব ইউরোপ",
+      type: "Religious Public Holiday", typeBn: "ধর্মীয় সরকারি ছুটি",
+      history: "Eastern Orthodox churches follow the older Julian calendar for religious feasts. December 25 on the Julian calendar currently falls on January 7 in the modern Gregorian calendar.",
+      historyBn: "পূর্ব অর্থোডক্স গির্জাগুলো প্রাচীন জুলিয়ান ক্যালেন্ডার অনুসরণ করে। জুলিয়ান ক্যালেন্ডারের ২৫ ডিসেম্বর আধুনিক গ্রেগরিয়ান ক্যালেন্ডারে ৭ জানুয়ারিতে পড়ে।"
+    }],
+    "01-26": [{
+      title: "Republic Day (India) & Australia Day", titleBn: "ভারতের প্রজাতন্ত্র দিবস ও অস্ট্রেলিয়া দিবস",
+      countries: ["IN","AU"],
+      countryText: "India, Australia", countryTextBn: "ভারত (প্রজাতন্ত্র দিবস) ও অস্ট্রেলিয়া (জাতীয় দিবস)",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "India's Constitution came into effect on January 26, 1950. In Australia, January 26 marks the 1788 arrival of the First Fleet at Sydney Cove.",
+      historyBn: "১৯৫০ সালের ২৬ জানুয়ারি ভারতের সংবিধান কার্যকর হয়েছিল। আর ১৭৮৮ সালের এই দিনে সিডনি কোভে প্রথম নৌবহর পৌঁছানোর স্মরণে অস্ট্রেলিয়া দিবস পালিত হয়।"
+    }],
+    "02-04": [{
+      title: "World Cancer Day & Sri Lanka Independence Day", titleBn: "বিশ্ব ক্যান্সার দিবস ও শ্রীলঙ্কার স্বাধীনতা দিবস",
+      countries: ["ALL","LK"],
+      countryText: "Worldwide (WHO/UICC) & Sri Lanka", countryTextBn: "বিশ্বব্যাপী ও শ্রীলঙ্কা",
+      type: "UN Health Day / National Holiday", typeBn: "বিশ্ব স্বাস্থ্য দিবস ও জাতীয় ছুটি",
+      history: "World Cancer Day was created in 2000 at the World Summit Against Cancer in Paris. On February 4, 1948, Sri Lanka also gained independence from British rule.",
+      historyBn: "২০০০ সালে প্যারিসে বিশ্ব ক্যান্সার সম্মেলনে ক্যান্সার সচেতনতা বাড়াতে এই দিবস চালু হয়। পাশাপাশি ১৯৪৮ সালের ৪ ফেব্রুয়ারি শ্রীলঙ্কা ব্রিটিশ শাসন থেকে স্বাধীনতা লাভ করে।"
+    }],
+    "02-11": [{
+      title: "National Foundation Day (Japan)", titleBn: "জাপানের জাতীয় প্রতিষ্ঠা দিবস",
+      countries: ["JP"],
+      countryText: "Japan", countryTextBn: "জাপান",
+      type: "National Public Holiday", typeBn: "জাপানের জাতীয় ছুটি",
+      history: "Kenkoku Kinen no Hi celebrates the traditional founding of Japan and the accession of its first legendary Emperor, Jinmu, in 660 BCE.",
+      historyBn: "খ্রিস্টপূর্ব ৬৬০ অব্দে জাপানের প্রথম সম্রাট জিনমুর সিংহাসনে আরোহণ ও জাপান রাষ্ট্র প্রতিষ্ঠার স্মরণে এই জাতীয় দিবস পালিত হয়।"
+    }],
+    "02-14": [{
+      title: "Valentine's Day", titleBn: "বিশ্ব ভালোবাসা দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide Cultural Observance", countryTextBn: "বিশ্বব্যাপী সাংস্কৃতিক দিবস",
+      type: "Global Observance", typeBn: "আন্তর্জাতিক দিবস",
+      history: "Named after Saint Valentine of Rome, a 3rd-century priest, the day became associated with romantic love during the Middle Ages through European literature.",
+      historyBn: "তৃতীয় শতাব্দীর রোমান পাদ্রি সেন্ট ভ্যালেন্টাইনের নামানুসারে এর নামকরণ। মধ্যযুগে ইউরোপীয় সাহিত্যের মাধ্যমে এটি বিশ্বব্যাপী ভালোবাসার দিবস হিসেবে পরিচিত হয়।"
+    }],
+    "02-21": [{
+      title: "International Mother Language Day", titleBn: "আন্তর্জাতিক মাতৃভাষা দিবস (শহীদ দিবস)",
+      countries: ["ALL","BD"],
+      countryText: "Bangladesh (National Holiday) & UNESCO Worldwide", countryTextBn: "বাংলাদেশ (জাতীয় ছুটি) ও ইউনেস্কো বিশ্বব্যাপী",
+      type: "UN International Day / National Holiday", typeBn: "জাতিসংঘ দিবস ও বাংলাদেশের জাতীয় ছুটি",
+      history: "Born from the 1952 Bengali Language Movement in Dhaka, where students sacrificed their lives defending Bangla as a state language. UNESCO proclaimed February 21 worldwide in 1999.",
+      historyBn: "১৯৫২ সালের ২১শে ফেব্রুয়ারি বাংলাকে রাষ্ট্রভাষা করার দাবিতে ঢাকার রাজপথে ভাষাশহীদদের আত্মত্যাগ থেকে এই দিবসের জন্ম। ১৯৯৯ সালে ইউনেস্কো দিনটিকে বিশ্বব্যাপী 'আন্তর্জাতিক মাতৃভাষা দিবস' ঘোষণা করে।"
+    }],
+    "03-08": [{
+      title: "International Women's Day", titleBn: "আন্তর্জাতিক নারী দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (Official Holiday in 25+ Countries)", countryTextBn: "বিশ্বব্যাপী (২৫+ দেশে সরকারি ছুটি)",
+      type: "UN Global Day", typeBn: "জাতিসংঘ আন্তর্জাতিক দিবস",
+      history: "Emerged from early 1900s labor movements in North America and Europe demanding women's voting rights and fair pay. Officially adopted by the UN in 1977.",
+      historyBn: "বিংশ শতাব্দীর শুরুতে নারীদের ভোটাধিকার ও ন্যায্য মজুরির দাবিতে শ্রমিক আন্দোলন থেকে এই দিবসের সূচনা। ১৯৭৭ সালে জাতিসংঘ ৮ মার্চকে আনুষ্ঠানিক স্বীকৃতি দেয়।"
+    }],
+    "03-17": [{
+      title: "St. Patrick's Day", titleBn: "সেন্ট প্যাট্রিকস ডে",
+      countries: ["IE","US","CA","GB","AU"],
+      countryText: "Ireland, USA, UK, Canada, Australia", countryTextBn: "আয়ারল্যান্ড, যুক্তরাষ্ট্র, যুক্তরাজ্য, কানাডা",
+      type: "National & Cultural Holiday", typeBn: "জাতীয় ও সাংস্কৃতিক উৎসব",
+      history: "Honors Saint Patrick, the 5th-century patron saint of Ireland, celebrating Irish heritage and culture globally with parades and green attire.",
+      historyBn: "পঞ্চম শতাব্দীর আয়ারল্যান্ডের ধর্মপ্রচারক সেন্ট প্যাট্রিকের স্মরণে এবং আইরিশ সংস্কৃতি উদযাপনে বিশ্বব্যাপী সবুজ পোশাক ও প্যারেডের মাধ্যমে দিনটি পালিত হয়।"
+    }],
+    "03-23": [{
+      title: "Pakistan Day", titleBn: "পাকিস্তান দিবস",
+      countries: ["PK"],
+      countryText: "Pakistan", countryTextBn: "পাকিস্তান",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Commemorates the Lahore Resolution of March 23, 1940, and the adoption of Pakistan's first constitution in 1956.",
+      historyBn: "১৯৪০ সালের ২৩ মার্চ লাহোর প্রস্তাব গৃহীত হওয়া এবং ১৯৫৬ সালে পাকিস্তানের প্রথম সংবিধান কার্যকর হওয়ার স্মরণে দিনটি পালিত হয়।"
+    }],
+    "03-26": [{
+      title: "Bangladesh Independence Day", titleBn: "বাংলাদেশের স্বাধীনতা ও জাতীয় দিবস",
+      countries: ["BD"],
+      countryText: "Bangladesh", countryTextBn: "বাংলাদেশ",
+      type: "National Public Holiday", typeBn: "বাংলাদেশের জাতীয় ছুটি",
+      history: "Marks March 26, 1971, when Bangladesh's independence was declared, launching the nine-month Liberation War that created a sovereign nation.",
+      historyBn: "১৯৭১ সালের ২৬ মার্চ প্রথম প্রহরে বাংলাদেশের স্বাধীনতা ঘোষণার মধ্য দিয়ে মুক্তিযুদ্ধ শুরু হয়। জাতির সেই গৌরবময় সূচনার স্মরণে দিনটি বাংলাদেশের সর্বোচ্চ জাতীয় দিবস।"
+    }],
+    "04-07": [{
+      title: "World Health Day", titleBn: "বিশ্ব স্বাস্থ্য দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (WHO)", countryTextBn: "বিশ্বব্যাপী (বিশ্ব স্বাস্থ্য সংস্থা)",
+      type: "UN Global Health Day", typeBn: "জাতিসংঘ স্বাস্থ্য দিবস",
+      history: "Marks the founding of the World Health Organization (WHO) on April 7, 1948, raising awareness about global health challenges.",
+      historyBn: "১৯৪৮ সালের ৭ এপ্রিল বিশ্ব স্বাস্থ্য সংস্থা (WHO) প্রতিষ্ঠিত হয়। সেই স্মরণে প্রতি বছর বিশ্বব্যাপী স্বাস্থ্য সচেতনতা বাড়াতে দিবসটি পালিত হয়।"
+    }],
+    "04-14": [{
+      title: "Pahela Boishakh (Bangla New Year)", titleBn: "পহেলা বৈশাখ (বাংলা নববর্ষ)",
+      countries: ["BD","IN"],
+      countryText: "Bangladesh (National Holiday) & West Bengal, India", countryTextBn: "বাংলাদেশ (জাতীয় ছুটি) ও পশ্চিমবঙ্গ, ভারত",
+      type: "Cultural New Year Holiday", typeBn: "সাংস্কৃতিক নববর্ষ ছুটি",
+      history: "Tracing back to Mughal Emperor Akbar's 16th-century solar calendar reform (Tarikh-e-Elahi), Pahela Boishakh evolved into a vibrant cultural New Year celebration.",
+      historyBn: "মুঘল সম্রাট আকবরের আমলে খাজনা আদায়ের সুবিধার্থে বাংলা সন ('তারিখ-ই-ইলাহী') প্রবর্তন করা হয়। পরবর্তীতে এটি বাঙালির প্রাণের উৎসব পহেলা বৈশাখ ও হালখাতার ঐতিহ্যে রূপ নিয়েছে।",
+      dynamicBanglaYear: true
+    }],
+    "04-22": [{
+      title: "Earth Day", titleBn: "বিশ্ব ধরিত্রী দিবস",
+      countries: ["ALL"],
+      countryText: "190+ Countries Worldwide", countryTextBn: "বিশ্বের ১৯০+ দেশ",
+      type: "Global Environmental Day", typeBn: "বিশ্ব পরিবেশ সচেতনতা দিবস",
+      history: "First held on April 22, 1970, in the United States, Earth Day mobilized millions to demand environmental protection and clean air and water laws.",
+      historyBn: "১৯৭০ সালের ২২ এপ্রিল যুক্তরাষ্ট্রে পরিবেশ রক্ষার দাবিতে প্রথম ধরিত্রী দিবস পালিত হয়, যা বর্তমানে বিশ্বব্যাপী জলবায়ু ও প্রকৃতি রক্ষার অন্যতম বড় আন্দোলন।"
+    }],
+    "05-01": [{
+      title: "International Workers' Day (May Day)", titleBn: "আন্তর্জাতিক শ্রমিক দিবস (মে দিবস)",
+      countries: ["ALL","BD","FR","ES","IN","ID","TR","DE","BR","RU","CN","PK"],
+      countryText: "80+ Countries Worldwide", countryTextBn: "বিশ্বের ৮০+ দেশ",
+      type: "Global Public Holiday", typeBn: "বিশ্বব্যাপী সরকারি ছুটি",
+      history: "Commemorates the 1886 Haymarket Affair in Chicago, USA, where workers rallied for an 8-hour workday. Designated globally in 1889.",
+      historyBn: "১৮৮৬ সালের ১ মে শিকাগো শহরের হে-মার্কেটে দৈনিক ৮ ঘণ্টা কাজের দাবিতে শ্রমিকদের আন্দোলনের স্মরণে ১৮৮৯ সাল থেকে বিশ্বব্যাপী শ্রমিক দিবস পালিত হয়ে আসছে।"
+    }],
+    "05-08": [{
+      title: "World Red Cross and Red Crescent Day", titleBn: "বিশ্ব রেড ক্রস ও রেড ক্রিসেন্ট দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide Humanitarian Day", countryTextBn: "বিশ্বব্যাপী মানবতা দিবস",
+      type: "International Humanitarian Day", typeBn: "আন্তর্জাতিক মানবিক দিবস",
+      history: "Celebrates the birthday of Henry Dunant (born May 8, 1828), founder of the International Red Cross Committee and the first Nobel Peace Prize laureate.",
+      historyBn: "রেড ক্রসের প্রতিষ্ঠাতা এবং প্রথম শান্তিতে নোবেলজয়ী হেনরি ডুনান্টের জন্মদিন (৮ মে ১৮২৮) স্মরণে বিশ্বজুড়ে আর্তমানবতার সেবার প্রতীক হিসেবে দিবসটি পালিত হয়।"
+    }],
+    "05-25": [{
+      title: "Africa Day", titleBn: "আফ্রিকা দিবস",
+      countries: ["ALL","NG","ZA","KE","EG","ET","GH"],
+      countryText: "54 African Nations & Global", countryTextBn: "আফ্রিকার ৫৪টি দেশ ও বিশ্বব্যাপী",
+      type: "Continental Holiday", typeBn: "মহাদেশীয় দিবস",
+      history: "Marks the founding of the Organisation of African Unity (now the African Union) on May 25, 1963, celebrating African unity and independence.",
+      historyBn: "১৯৬৩ সালের ২৫ মে 'অর্গানাইজেশন অব আফ্রিকান ইউনিটি' (বর্তমান আফ্রিকান ইউনিয়ন) প্রতিষ্ঠার দিনটিকে স্মরণ করে আফ্রিকার ঐক্য ও স্বাধীনতার প্রতীক হিসেবে দিবসটি পালিত হয়।"
+    }],
+    "06-05": [{
+      title: "World Environment Day", titleBn: "বিশ্ব পরিবেশ দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (UN)", countryTextBn: "বিশ্বব্যাপী (জাতিসংঘ)",
+      type: "UN Environmental Day", typeBn: "জাতিসংঘ পরিবেশ দিবস",
+      history: "Established by the UN in 1972 at the Stockholm Conference on the Human Environment to inspire global action for protecting nature.",
+      historyBn: "১৯৭২ সালে স্টকহোমে জাতিসংঘের মানব পরিবেশ সম্মেলনের মধ্য দিয়ে এই দিবসের সূচনা হয়, যার লক্ষ্য প্রকৃতি ও পরিবেশ রক্ষায় বিশ্বকে সচেতন করা।"
+    }],
+    "06-21": [{
+      title: "International Day of Yoga", titleBn: "আন্তর্জাতিক যোগ দিবস",
+      countries: ["ALL","IN"],
+      countryText: "Worldwide (UN)", countryTextBn: "বিশ্বব্যাপী (জাতিসংঘ)",
+      type: "UN Global Wellness Day", typeBn: "জাতিসংঘ স্বাস্থ্য দিবস",
+      history: "Adopted by the UN General Assembly in December 2014 on the summer solstice, recognizing the ancient Indian practice of yoga for physical and mental health.",
+      historyBn: "শারীরিক ও মানসিক সুস্থতায় প্রাচীন ভারতীয় যোগব্যায়ামের গুরুত্বকে স্বীকৃতি দিয়ে ২০১৪ সালে জাতিসংঘ ২১ জুনকে আন্তর্জাতিক যোগ দিবস হিসেবে ঘোষণা করে।"
+    }],
+    "07-01": [{
+      title: "Canada Day", titleBn: "কানাডা দিবস",
+      countries: ["CA"],
+      countryText: "Canada", countryTextBn: "কানাডা",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Celebrates the July 1, 1867 Constitution Act that united British North American provinces into the single nation of Canada.",
+      historyBn: "১৮৬৭ সালের ১ জুলাই ব্রিটিশ উত্তর আমেরিকার প্রদেশগুলো একত্রিত হয়ে কানাডা রাষ্ট্র গঠিত হওয়ার ঐতিহাসিক দিনটিকে স্মরণ করে কানাডা দিবস পালিত হয়।"
+    }],
+    "07-04": [{
+      title: "Independence Day (USA)", titleBn: "যুক্তরাষ্ট্রের স্বাধীনতা দিবস",
+      countries: ["US"],
+      countryText: "United States", countryTextBn: "যুক্তরাষ্ট্র",
+      type: "Federal Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Celebrates the adoption of the Declaration of Independence on July 4, 1776, when thirteen American colonies declared freedom from British rule.",
+      historyBn: "১৭৭৬ সালের ৪ জুলাই আমেরিকার ১৩টি উপনিবেশ ব্রিটিশ শাসন থেকে স্বাধীনতা ঘোষণা করে 'স্বাধীনতার ঘোষণাপত্র' গ্রহণ করেছিল।"
+    }],
+    "07-14": [{
+      title: "Bastille Day (France)", titleBn: "বাস্তিল দিবস (ফ্রান্স)",
+      countries: ["FR"],
+      countryText: "France", countryTextBn: "ফ্রান্স",
+      type: "National Public Holiday", typeBn: "ফ্রান্সের জাতীয় ছুটি",
+      history: "Commemorates the Storming of the Bastille prison on July 14, 1789—the pivotal moment of the French Revolution and birth of modern democracy.",
+      historyBn: "১৭৮৯ সালের ১৪ জুলাই প্যারিসের বাস্তিল দুর্গ পতনের মধ্য দিয়ে ফরাসি বিপ্লব ও আধুনিক গণতন্ত্রের সূচনা হয়েছিল।"
+    }],
+    "08-09": [{
+      title: "Singapore National Day", titleBn: "সিঙ্গাপুরের জাতীয় দিবস",
+      countries: ["SG"],
+      countryText: "Singapore", countryTextBn: "সিঙ্গাপুর",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Commemorates Singapore's independence from Malaysia on August 9, 1965, when it became a sovereign republic.",
+      historyBn: "১৯৬৫ সালের ৯ আগস্ট মালয়েশিয়া থেকে পৃথক হয়ে একটি স্বাধীন ও সার্বভৌম রাষ্ট্র হিসেবে সিঙ্গাপুরের আত্মপ্রকাশের দিন।"
+    }],
+    "08-14": [{
+      title: "Pakistan Independence Day", titleBn: "পাকিস্তানের স্বাধীনতা দিবস",
+      countries: ["PK"],
+      countryText: "Pakistan", countryTextBn: "পাকিস্তান",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Marks August 14, 1947, when Pakistan became an independent nation following the end of British colonial rule in South Asia.",
+      historyBn: "১৯৪৭ সালের ১৪ আগস্ট ব্রিটিশ ঔপনিবেশিক শাসনের অবসানের মধ্য দিয়ে পাকিস্তান স্বাধীন রাষ্ট্র হিসেবে আত্মপ্রকাশ করে।"
+    }],
+    "08-15": [{
+      title: "Independence Day (India) & Liberation Day (South Korea)", titleBn: "ভারতের স্বাধীনতা দিবস ও দক্ষিণ কোরিয়ার মুক্তি দিবস",
+      countries: ["IN","KR","ALL"],
+      countryText: "India, South Korea", countryTextBn: "ভারত ও দক্ষিণ কোরিয়া",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "India gained independence from British rule on August 15, 1947. On the same date in 1945, Korea was liberated from Japanese colonial rule.",
+      historyBn: "১৯৪৭ সালের ১৫ আগস্ট ভারত ব্রিটিশ শাসন থেকে স্বাধীনতা লাভ করে। আর ১৯৪৫ সালের একই দিনে কোরিয়া জাপানি শাসন থেকে মুক্ত হয়েছিল।"
+    }],
+    "08-17": [{
+      title: "Indonesia Independence Day", titleBn: "ইন্দোনেশিয়ার স্বাধীনতা দিবস",
+      countries: ["ID"],
+      countryText: "Indonesia", countryTextBn: "ইন্দোনেশিয়া",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Marks the Proclamation of Indonesian Independence read by Sukarno and Mohammad Hatta on August 17, 1945.",
+      historyBn: "১৯৪৫ সালের ১৭ আগস্ট সুকর্ন এবং মোহাম্মদ হাত্তা ইন্দোনেশিয়ার স্বাধীনতা ঘোষণা করেছিলেন।"
+    }],
+    "08-31": [{
+      title: "Malaysia Merdeka Day", titleBn: "মালয়েশিয়ার স্বাধীনতা দিবস (মেরদেকা)",
+      countries: ["MY"],
+      countryText: "Malaysia", countryTextBn: "মালয়েশিয়া",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Celebrates August 31, 1957, when Malaya gained independence from British rule under Prime Minister Tunku Abdul Rahman.",
+      historyBn: "১৯৫৭ সালের ৩১ আগস্ট টুঙ্কু আবদুর রহমানের নেতৃত্বে মালয়েশিয়া ব্রিটিশ শাসন থেকে স্বাধীনতা লাভ করে।"
+    }],
+    "09-07": [{
+      title: "Brazil Independence Day", titleBn: "ব্রাজিলের স্বাধীনতা দিবস",
+      countries: ["BR"],
+      countryText: "Brazil", countryTextBn: "ব্রাজিল",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Marks September 7, 1822, when Prince Pedro declared Brazil's independence from Portugal near the Ipiranga River.",
+      historyBn: "১৮২২ সালের ৭ সেপ্টেম্বর যুবরাজ পেদ্রো পর্তুগাল থেকে ব্রাজিলের স্বাধীনতা ঘোষণা করেন।"
+    }],
+    "09-16": [{
+      title: "Mexico Independence Day", titleBn: "মেক্সিকোর স্বাধীনতা দিবস",
+      countries: ["MX"],
+      countryText: "Mexico", countryTextBn: "মেক্সিকো",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Commemorates Miguel Hidalgo's 'Cry of Dolores' on September 16, 1810, sparking the Mexican War of Independence from Spain.",
+      historyBn: "১৮১০ সালের ১৬ সেপ্টেম্বর মিগুয়েল হিদালগোর ঐতিহাসিক আহ্বানের মধ্য দিয়ে স্পেনের বিরুদ্ধে মেক্সিকোর স্বাধীনতা যুদ্ধ শুরু হয়েছিল।"
+    }],
+    "09-21": [{
+      title: "International Day of Peace", titleBn: "আন্তর্জাতিক শান্তি দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (UN)", countryTextBn: "বিশ্বব্যাপী (জাতিসংঘ)",
+      type: "UN Global Day", typeBn: "জাতিসংঘ দিবস",
+      history: "Established by the UN General Assembly in 1981 to strengthen ideals of peace and non-violence within and among all nations.",
+      historyBn: "১৯৮১ সালে জাতিসংঘ সাধারণ পরিষদ বিশ্বে শান্তি ও অহিংসার আদর্শ ছড়িয়ে দিতে আন্তর্জাতিক শান্তি দিবস প্রবর্তন করে।"
+    }],
+    "09-23": [{
+      title: "Saudi National Day", titleBn: "সৌদি আরবের জাতীয় দিবস",
+      countries: ["SA"],
+      countryText: "Saudi Arabia", countryTextBn: "সৌদি আরব",
+      type: "National Public Holiday", typeBn: "সৌদি আরবের জাতীয় ছুটি",
+      history: "Celebrates the 1932 royal decree by King Abdulaziz Ibn Saud unifying Hejaz and Nejd into the Kingdom of Saudi Arabia.",
+      historyBn: "১৯৩২ সালের ২৩ সেপ্টেম্বর বাদশাহ আবদুল আজিজ ইবনে সৌদ হিজাজ ও নজদ অঞ্চলকে একত্রিত করে আধুনিক সৌদি আরব রাজ্য প্রতিষ্ঠা করেন।"
+    }],
+    "10-01": [{
+      title: "China National Day", titleBn: "চীনের জাতীয় দিবস",
+      countries: ["CN"],
+      countryText: "China", countryTextBn: "চীন",
+      type: "National Public Holiday", typeBn: "চীনের জাতীয় ছুটি",
+      history: "Commemorates the founding of the People's Republic of China on October 1, 1949, proclaimed by Mao Zedong in Tiananmen Square.",
+      historyBn: "১৯৪৯ সালের ১ অক্টোবর বেইজিংয়ের তিয়ানানমেন স্কয়ারে মাও সেতুং কর্তৃক গণপ্রজাতন্ত্রী চীন প্রতিষ্ঠার ঘোষণাকে স্মরণ করে দিনটি পালিত হয়।"
+    }],
+    "10-02": [{
+      title: "International Day of Non-Violence (Gandhi Jayanti)", titleBn: "আন্তর্জাতিক অহিংসা দিবস (গান্ধী জয়ন্তী)",
+      countries: ["ALL","IN"],
+      countryText: "Worldwide (UN) & India", countryTextBn: "বিশ্বব্যাপী (জাতিসংঘ) ও ভারত",
+      type: "UN Global Day / National Holiday", typeBn: "জাতিসংঘ দিবস ও ভারতের ছুটি",
+      history: "Marks the birthday of Mahatma Gandhi (1869), pioneer of non-violent resistance. Adopted by the UN in 2007.",
+      historyBn: "অহিংস আন্দোলনের প্রবক্তা মহাত্মা গান্ধীর জন্মদিন (১৮৬৯) স্মরণে ভারতে গান্ধী জয়ন্তী এবং ২০০৭ সাল থেকে জাতিসংঘের উদ্যোগে বিশ্বব্যাপী অহিংসা দিবস পালিত হয়।"
+    }],
+    "10-03": [{
+      title: "German Unity Day", titleBn: "জার্মান ঐক্য দিবস",
+      countries: ["DE"],
+      countryText: "Germany", countryTextBn: "জার্মানি",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Marks October 3, 1990, when East Germany and West Germany formally reunified into a single nation after the fall of the Berlin Wall.",
+      historyBn: "বার্লিন প্রাচীর পতনের পর ১৯৯০ সালের ৩ অক্টোবর পূর্ব ও পশ্চিম জার্মানি আনুষ্ঠানিকভাবে একত্রিত হয়ে একটি রাষ্ট্রে পরিণত হয়।"
+    }],
+    "10-05": [{
+      title: "World Teachers' Day", titleBn: "বিশ্ব শিক্ষক দিবস",
+      countries: ["ALL"],
+      countryText: "100+ Countries (UNESCO)", countryTextBn: "বিশ্বের ১০০+ দেশ (ইউনেস্কো)",
+      type: "UN Education Day", typeBn: "জাতিসংঘ শিক্ষা দিবস",
+      history: "Proclaimed by UNESCO in 1994 to commemorate the 1966 ILO/UNESCO Recommendation concerning the Status and Rights of Teachers.",
+      historyBn: "শিক্ষকদের মর্যাদা ও অধিকার রক্ষার ১৯৬৬ সালের ইউনেস্কো সনদ স্মরণে ১৯৯৪ সাল থেকে বিশ্বব্যাপী শিক্ষক দিবস পালিত হয়ে আসছে।"
+    }],
+    "10-24": [{
+      title: "United Nations Day", titleBn: "জাতিসংঘ দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (UN Member States)", countryTextBn: "বিশ্বব্যাপী (জাতিসংঘের সদস্য রাষ্ট্র)",
+      type: "Global Observance", typeBn: "আন্তর্জাতিক দিবস",
+      history: "Marks October 24, 1945, when the UN Charter entered into force after World War II to prevent future global conflicts.",
+      historyBn: "দ্বিতীয় বিশ্বযুদ্ধের পর বিশ্বশান্তি রক্ষায় ১৯৪৫ সালের ২৪ অক্টোবর জাতিসংঘ সনদ কার্যকর হওয়ার দিনটিকে স্মরণ করে জাতিসংঘ দিবস পালিত হয়।"
+    }],
+    "10-29": [{
+      title: "Turkey Republic Day", titleBn: "তুরস্কের প্রজাতন্ত্র দিবস",
+      countries: ["TR"],
+      countryText: "Turkey", countryTextBn: "তুরস্ক",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Commemorates October 29, 1923, when Mustafa Kemal Atatürk proclaimed the Republic of Turkey.",
+      historyBn: "১৯২৩ সালের ২৯ অক্টোবর মোস্তফা কামাল আতাতুর্ক আধুনিক তুরস্ক প্রজাতন্ত্রের ঘোষণা দেন।"
+    }],
+    "10-31": [{
+      title: "Halloween", titleBn: "হ্যালোইন উৎসব",
+      countries: ["US","GB","CA","IE","AU"],
+      countryText: "USA, UK, Canada, Ireland & Global", countryTextBn: "যুক্তরাষ্ট্র, যুক্তরাজ্য, কানাডা, আয়ারল্যান্ড",
+      type: "Cultural Observance", typeBn: "সাংস্কৃতিক উৎসব",
+      history: "Originating from the ancient Celtic festival of Samhain marking the end of harvest and start of winter, now celebrated with costumes and pumpkin lanterns.",
+      historyBn: "প্রাচীন কেল্টিক ফসল কাটার সমাপ্তি উৎসব 'স্যামহেইন' থেকে এর উৎপত্তি। বর্তমানে কুমড়ার লণ্ঠন ও বিচিত্র পোশাক পরে এটি উদযাপিত হয়।"
+    }],
+    "11-11": [{
+      title: "Remembrance Day / Veterans Day", titleBn: "রিমেমব্রেন্স ডে / ভেটেরান্স ডে",
+      countries: ["US","GB","CA","AU","FR"],
+      countryText: "USA, UK, Canada, Australia, France", countryTextBn: "যুক্তরাষ্ট্র, যুক্তরাজ্য, কানাডা, অস্ট্রেলিয়া, ফ্রান্স",
+      type: "National Memorial Holiday", typeBn: "জাতীয় স্মরণ দিবস",
+      history: "Marks the armistice signed at 11:00 AM on November 11, 1918, ending World War I, honoring military veterans and fallen soldiers.",
+      historyBn: "১৯১৮ সালের ১১ নভেম্বর সকাল ১১টায় প্রথম বিশ্বযুদ্ধ সমাপ্তির চুক্তি স্বাক্ষরিত হয়। যুদ্ধের বীর সৈনিকদের স্মরণে দিনটি পালিত হয়।"
+    }],
+    "11-20": [{
+      title: "World Children's Day", titleBn: "বিশ্ব শিশু দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (UNICEF)", countryTextBn: "বিশ্বব্যাপী (ইউনিসেফ)",
+      type: "UN Global Day", typeBn: "জাতিসংঘ দিবস",
+      history: "Marks both the 1959 Declaration of the Rights of the Child and the 1989 UN Convention on the Rights of the Child.",
+      historyBn: "১৯৫৯ সালে শিশু অধিকার ঘোষণা এবং ১৯৮৯ সালে জাতিসংঘের শিশু অধিকার সনদ গৃহীত হওয়ার দিনটিকে স্মরণ করে দিনটি পালিত হয়।"
+    }],
+    "12-01": [{
+      title: "World AIDS Day", titleBn: "বিশ্ব এইডস দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (WHO/UN)", countryTextBn: "বিশ্বব্যাপী (বিশ্ব স্বাস্থ্য সংস্থা)",
+      type: "UN Health Awareness Day", typeBn: "জাতিসংঘ স্বাস্থ্য দিবস",
+      history: "Started in 1988 as the first global health day, dedicated to raising awareness about HIV/AIDS prevention and support.",
+      historyBn: "১৯৮৮ সালে প্রথম বিশ্ব স্বাস্থ্য দিবস হিসেবে এর যাত্রা শুরু, যার উদ্দেশ্য এইচআইভি/এইডস প্রতিরোধ ও সচেতনতা সৃষ্টি।"
+    }],
+    "12-02": [{
+      title: "UAE National Day", titleBn: "সংযুক্ত আরব আমিরাত জাতীয় দিবস",
+      countries: ["AE"],
+      countryText: "United Arab Emirates", countryTextBn: "সংযুক্ত আরব আমিরাত",
+      type: "National Public Holiday", typeBn: "জাতীয় সরকারি ছুটি",
+      history: "Celebrates the union of the seven emirates on December 2, 1971, forming the United Arab Emirates.",
+      historyBn: "১৯৭১ সালের ২ ডিসেম্বর সাতটি আমিরাত একত্রিত হয়ে সংযুক্ত আরব আমিরাত রাষ্ট্র গঠন করে।"
+    }],
+    "12-10": [{
+      title: "Human Rights Day", titleBn: "বিশ্ব মানবাধিকার দিবস",
+      countries: ["ALL"],
+      countryText: "Worldwide (UN)", countryTextBn: "বিশ্বব্যাপী (জাতিসংঘ)",
+      type: "UN Global Day", typeBn: "জাতিসংঘ দিবস",
+      history: "Marks December 10, 1948, when the UN General Assembly adopted the Universal Declaration of Human Rights.",
+      historyBn: "১৯৪৮ সালের ১০ ডিসেম্বর জাতিসংঘ সাধারণ পরিষদ সার্বজনীন মানবাধিকার ঘোষণাপত্র গ্রহণ করে।"
+    }],
+    "12-16": [{
+      title: "Victory Day (Bangladesh)", titleBn: "বাংলাদেশের মহান বিজয় দিবস",
+      countries: ["BD"],
+      countryText: "Bangladesh", countryTextBn: "বাংলাদেশ",
+      type: "National Public Holiday", typeBn: "বাংলাদেশের জাতীয় ছুটি",
+      history: "Marks December 16, 1971, when the nine-month Liberation War ended in victory in Dhaka and Bangladesh emerged as an independent nation.",
+      historyBn: "১৯৭১ সালের ১৬ ডিসেম্বর ঢাকার রেসকোর্স ময়দানে পাকিস্তানি বাহিনীর আত্মসমর্পণের মধ্য দিয়ে বাংলাদেশের চূড়ান্ত বিজয় অর্জিত হয়।"
+    }],
+    "12-18": [{
+      title: "Qatar National Day & International Migrants Day", titleBn: "কাতার জাতীয় দিবস ও আন্তর্জাতিক অভিবাসী দিবস",
+      countries: ["QA","ALL"],
+      countryText: "Qatar & Worldwide (UN)", countryTextBn: "কাতার ও বিশ্বব্যাপী (জাতিসংঘ)",
+      type: "National / UN Global Day", typeBn: "জাতীয় ও জাতিসংঘ দিবস",
+      history: "Qatar celebrates its 1878 unification under Sheikh Jassim bin Mohammed Al Thani. In 2000, the UN also designated December 18 to honor global migrants.",
+      historyBn: "১৮৭৮ সালে শেখ জসিমের নেতৃত্বে কাতার ঐক্যবদ্ধ হওয়ার স্মরণে কাতার জাতীয় দিবস এবং ২০০০ সাল থেকে অভিবাসীদের অবদানের স্বীকৃতিতে আন্তর্জাতিক অভিবাসী দিবস পালিত হয়।"
+    }],
+    "12-25": [{
+      title: "Christmas Day", titleBn: "বড়দিন (ক্রিসমাস)",
+      countries: ["ALL","US","GB","AU","CA","FR","ES","BD","IN","ID","DE","BR"],
+      countryText: "160+ Countries Worldwide", countryTextBn: "বিশ্বের ১৬০+ দেশ",
+      type: "Global Public Holiday", typeBn: "বিশ্বব্যাপী সরকারি ছুটি",
+      history: "Celebrated since the 4th century CE, Christmas commemorates the birth of Jesus Christ with church services, gift-giving, and family gatherings.",
+      historyBn: "চতুর্থ শতাব্দী থেকে যিশুখ্রিস্টের জন্মদিন স্মরণে উপহার বিনিময়, ক্রিসমাস ট্রি ও প্রার্থনার মাধ্যমে বিশ্বের ১৬০টিরও বেশি দেশে বড়দিন পালিত হয়।"
+    }],
+    "12-26": [{
+      title: "Boxing Day", titleBn: "বক্সিং ডে",
+      countries: ["GB","AU","CA","NZ"],
+      countryText: "UK, Australia, Canada, New Zealand", countryTextBn: "যুক্তরাজ্য, অস্ট্রেলিয়া, কানাডা ও নিউজিল্যান্ড",
+      type: "Public Holiday", typeBn: "সরকারি ছুটি",
+      history: "Boxing Day began in the UK during the Victorian era when tradespeople and servants received 'Christmas boxes' containing gifts or bonuses the day after Christmas.",
+      historyBn: "ভিক্টোরিয়ান যুগে যুক্তরাজ্যে বড়দিনের পরের দিন কর্মচারী ও দরিদ্রদের উপহারভর্তি 'ক্রিসমাস বক্স' দেওয়ার প্রথা থেকে এই দিনের নাম হয়েছে বক্সিং ডে।"
+    }],
+    "12-31": [{
+      title: "New Year's Eve", titleBn: "বর্ষবরণের পূর্বসন্ধ্যা",
+      countries: ["ALL"],
+      countryText: "Worldwide (190+ Countries)", countryTextBn: "বিশ্বব্যাপী (১৯০+ দেশ)",
+      type: "Global Celebration", typeBn: "বিশ্বব্যাপী উৎসব",
+      history: "The final evening of the Gregorian year. Since 1582, December 31 has been celebrated globally with fireworks and countdowns to welcome the new year.",
+      historyBn: "১৫৮২ সালে আধুনিক গ্রেগরিয়ান ক্যালেন্ডার চালুর পর থেকেই ৩১ ডিসেম্বর রাতে আতশবাজি ও কাউন্টডাউনের মাধ্যমে নতুন বছরকে স্বাগত জানানো হয়।"
+    }]
+  };
+
+  // B) Hijri-Based Islamic Holidays (Auto-shifts EVERY year forever!)
+  const HIJRI_EVENTS = {
+    "1-1": [{
+      title: "Islamic New Year (1 Muharram)", titleBn: "ইসলামিক নববর্ষ (১ মহররম)",
+      countries: ["ALL","SA","AE","ID","MY","EG","PK","BD","TR"],
+      countryText: "Muslim World (Official Holiday in 30+ Countries)", countryTextBn: "মুসলিম বিশ্ব (৩০+ দেশে সরকারি ছুটি)",
+      type: "Islamic New Year", typeBn: "হিজরি নববর্ষ",
+      history: "Marks the start of the Hijri lunar calendar, commemorating the Hijrah (migration) of Prophet Muhammad (PBUH) from Mecca to Medina in 622 CE.",
+      historyBn: "৬২২ খ্রিস্টাব্দে মহানবী হযরত মুহাম্মদ (সা.)-এর মক্কা থেকে মদিনায় হিজরতের ঐতিহাসিক ঘটনাকে স্মরণ করে ১ মহররম থেকে হিজরি নববর্ষ গণনা শুরু হয়।"
+    }],
+    "1-10": [{
+      title: "Day of Ashura (10 Muharram)", titleBn: "পবিত্র আশুরা (১০ মহররম)",
+      countries: ["ALL","BD","PK","IN","IR","IQ","TR","EG"],
+      countryText: "Muslim World & Global Communities", countryTextBn: "মুসলিম বিশ্ব ও বাংলাদেশ",
+      type: "Islamic Religious Day", typeBn: "ইসলামিক ধর্মীয় দিবস",
+      history: "Commemorates several historic events in Islamic history, including Prophet Musa's (Moses) deliverance and the martyrdom of Imam Husayn (RA) at Karbala in 680 CE.",
+      historyBn: "ইসলামের ইতিহাসে অত্যন্ত তাৎপর্যপূর্ণ দিন—এই দিনে হযরত মূসা (আ.) ফেরাউনের কবল থেকে মুক্তি পান এবং ৬৮০ খ্রিস্টাব্দে কারবালায় হযরত ইমাম হুসাইন (রা.) শাহাদাত বরণ করেন।"
+    }],
+    "3-12": [{
+      title: "Eid-e-Milad-un-Nabi / Mawlid", titleBn: "পবিত্র ঈদে মিলাদুন্নবী (সা.)",
+      countries: ["ALL","BD","PK","ID","MY","EG","IN","AE"],
+      countryText: "Muslim World & Global Communities", countryTextBn: "মুসলিম বিশ্ব ও বাংলাদেশ",
+      type: "Islamic Religious Holiday", typeBn: "ইসলামিক ধর্মীয় ছুটি",
+      history: "Marks 12 Rabi' al-Awwal, traditionally observed as the birthday and passing anniversary of Prophet Muhammad (PBUH) with prayers and charity.",
+      historyBn: "১২ রবিউল আউয়াল মহানবী হযরত মুহাম্মদ (সা.)-এর জন্ম ও ওফাত দিবস হিসেবে ধর্মীয় ভাবগাম্ভীর্য, মিলাদ ও দোয়ার মাধ্যমে পালিত হয়।"
+    }],
+    "7-27": [{
+      title: "Shab-e-Miraj (Isra and Mi'raj)", titleBn: "পবিত্র শবে মেরাজ",
+      countries: ["ALL","BD","AE","KW","OM","JO","MY","ID"],
+      countryText: "Muslim World", countryTextBn: "মুসলিম বিশ্ব",
+      type: "Islamic Sacred Night", typeBn: "ইসলামিক পবিত্র রজনী",
+      history: "Commemorates the night journey and ascension of Prophet Muhammad (PBUH) from Mecca to Jerusalem and to the heavens, where the five daily prayers were prescribed.",
+      historyBn: "২৭ রজব রাতে মহানবী (সা.) মক্কা থেকে বাইতুল মুকাদ্দাস এবং সেখান থেকে ঊর্ধ্বাকাশে আল্লাহর সান্নিধ্যে গমন করেন, যে রাতে পাঁচ ওয়াক্ত নামাজ ফরজ হয়।"
+    }],
+    "8-15": [{
+      title: "Shab-e-Barat (Mid-Sha'ban)", titleBn: "পবিত্র শবে বরাত (১৫ শাবান)",
+      countries: ["ALL","BD","PK","IN","TR","ID"],
+      countryText: "South Asia & Muslim Communities", countryTextBn: "বাংলাদেশ ও মুসলিম বিশ্ব",
+      type: "Islamic Sacred Night", typeBn: "ইসলামিক পবিত্র রজনী",
+      history: "Observed on the night of 15 Sha'ban as a night of prayer, repentance, and charity ahead of the holy month of Ramadan.",
+      historyBn: "পবিত্র রমজানের আগমনী বার্তা নিয়ে ১৫ শাবান রাতে মুসলমানরা নফল ইবাদত, দোয়া ও ক্ষমা প্রার্থনার মাধ্যমে ভাগ্য রজনী শবে বরাত পালন করেন।"
+    }],
+    "9-1": [{
+      title: "Start of Ramadan (1 Ramadan)", titleBn: "পবিত্র মাহে রমজান শুরু",
+      countries: ["ALL","SA","AE","BD","ID","TR","EG","PK","MY"],
+      countryText: "1.9 Billion Muslims Worldwide", countryTextBn: "বিশ্বের প্রায় ২০০ কোটি মুসলিম",
+      type: "Islamic Holy Month", typeBn: "পবিত্র মাস শুরু",
+      history: "Marks the first day of Ramadan, the ninth Islamic month when the Holy Quran was first revealed, observed with dawn-to-sunset fasting and spiritual reflection.",
+      historyBn: "পবিত্র কোরআন নাজিলের মাস রমজানের প্রথম দিন। বিশ্বজুড়ে মুসলমানরা সুবহে সাদিক থেকে সূর্যাস্ত পর্যন্ত রোজা ও ইবাদতের মাধ্যমে এই মাস পালন করেন।"
+    }],
+    "9-27": [{
+      title: "Laylat al-Qadr / Shab-e-Qadr", titleBn: "পবিত্র শবে কদর (লাইলাতুল কদর)",
+      countries: ["ALL","BD","SA","AE","ID","TR","PK"],
+      countryText: "Muslim World", countryTextBn: "মুসলিম বিশ্ব",
+      type: "Islamic Sacred Night", typeBn: "হাজার মাসের চেয়ে উত্তম রাত",
+      history: "Commemorates the Night of Power when the first verses of the Holy Quran were revealed to Prophet Muhammad (PBUH), described as better than a thousand months.",
+      historyBn: "এই পবিত্র রাতে মহানবী (সা.)-এর ওপর সর্বপ্রথম পবিত্র কোরআন নাজিল শুরু হয়। কোরআনে এই রাতকে হাজার মাসের চেয়েও উত্তম বলা হয়েছে।"
+    }],
+    "10-1": [{
+      title: "Eid al-Fitr (1 Shawwal)", titleBn: "পবিত্র ঈদুল ফিতর (চাঁদ দেখার ওপর নির্ভরশীল)",
+      countries: ["ALL","BD","SA","AE","ID","TR","PK","MY","EG","IN","QA","KW"],
+      countryText: "Muslim World & Global Communities (100+ Countries)", countryTextBn: "মুসলিম বিশ্ব ও শতাধিক দেশ",
+      type: "Major Islamic Holiday", typeBn: "প্রধান ইসলামিক উৎসব",
+      history: "Instituted in 624 CE in Medina, Eid al-Fitr ('Festival of Breaking the Fast') marks the joyful completion of Ramadan with morning prayers, charity (Zakat al-Fitr), and feasts.",
+      historyBn: "৬২৪ খ্রিস্টাব্দে মদিনায় মহানবী হযরত মুহাম্মদ (সা.)-এর মাধ্যমে এই উৎসবের সূচনা হয়। এক মাস রোজার পর ফিতরা আদায় ও ঈদের জামাতের মাধ্যমে বিশ্ব মুসলিম দিনটি উদযাপন করেন।"
+    }],
+    "12-10": [{
+      title: "Eid al-Adha (10 Dhul Hijjah)", titleBn: "পবিত্র ঈদুল আজহা (চাঁদ দেখার ওপর নির্ভরশীল)",
+      countries: ["ALL","BD","SA","AE","ID","TR","PK","MY","EG","IN","QA"],
+      countryText: "Muslim World & Global Communities", countryTextBn: "মুসলিম বিশ্ব ও শতাধিক দেশ",
+      type: "Major Islamic Holiday", typeBn: "প্রধান ইসলামিক উৎসব",
+      history: "The Festival of Sacrifice honors Prophet Ibrahim's (Abraham) devotion and obedience to God, coinciding with the annual Hajj pilgrimage in Mecca.",
+      historyBn: "হযরত ইব্রাহিম (আ.)-এর মহান আত্মত্যাগ ও আল্লাহর প্রতি আনুগত্যের আদর্শ স্মরণ করে এবং মক্কায় পবিত্র হজের অংশ হিসেবে বিশ্ব মুসলিম ঈদুল আজহা পালন করেন।"
+    }]
+  };
+
+  // C) Exact Lunisolar Dates (2026 - 2032) for Chinese New Year & Diwali
+  const SPECIAL_YEAR_EVENTS = {
+    "2026-02-17": ["cny"], "2027-02-06": ["cny"], "2028-01-26": ["cny"], "2029-02-13": ["cny"],
+    "2030-02-03": ["cny"], "2031-01-23": ["cny"], "2032-02-11": ["cny"],
+    "2026-11-08": ["diwali"], "2027-10-29": ["diwali"], "2028-10-17": ["diwali"], "2029-11-05": ["diwali"]
+  };
+  const SPECIAL_TEMPLATES = {
+    cny: {
+      title: "Chinese / Lunar New Year", titleBn: "চীনা ও চন্দ্র নববর্ষ",
+      countries: ["ALL","CN","SG","MY","ID","VN","KR","TW"],
+      countryText: "China, Singapore, Malaysia, Indonesia, Vietnam, South Korea", countryTextBn: "চীন, সিঙ্গাপুর, মালয়েশিয়া, ইন্দোনেশিয়া, ভিয়েতনাম ও কোরিয়া",
+      type: "Regional Public Holiday", typeBn: "আঞ্চলিক সরকারি ছুটি",
+      history: "Over 3,500 years old, Lunar New Year celebrates the arrival of spring and the first new moon of the lunar calendar with red lanterns and family reunions.",
+      historyBn: "প্রায় ৩,৫০০ বছরের পুরোনো ঐতিহ্য অনুযায়ী চান্দ্র ক্যালেন্ডারের প্রথম নতুন চাঁদ এবং বসন্তকে স্বাগত জানাতে লাল লণ্ঠন ও পারিবারিক মিলনমেলার মাধ্যমে এটি পালিত হয়।"
+    },
+    diwali: {
+      title: "Diwali (Festival of Lights)", titleBn: "দীপাবলি / দিওয়ালি (আলোর উৎসব)",
+      countries: ["ALL","IN","NP","MY","SG","LK","FJ"],
+      countryText: "India, Nepal, Malaysia, Singapore, Sri Lanka & Global", countryTextBn: "ভারত, নেপাল, মালয়েশিয়া, সিঙ্গাপুর ও বিশ্বব্যাপী",
+      type: "Major Cultural & Religious Festival", typeBn: "প্রধান ধর্মীয় ও সাংস্কৃতিক উৎসব",
+      history: "Known as the Festival of Lights, Diwali symbolizes the spiritual victory of light over darkness and good over evil, celebrated by lighting clay lamps (diyas) and sharing sweets.",
+      historyBn: "অন্ধকারের ওপর আলোর এবং অশুভের ওপর শুভর বিজয়ের প্রতীক হিসেবে মাটির প্রদীপ জ্বালিয়ে ও মিষ্টি বিনিময়ের মাধ্যমে এই আলোর উৎসব পালিত হয়।"
+    }
+  };
+
+  // D) Algorithmic Floating Holidays (Easter, MLK Day, Mother's Day, Father's Day, Thanksgiving)
+  function getEasterMonthDay(Y) {
+    const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return { month, day };
+  }
+
+  function getFloatingEvents(dateObj) {
+    const y = dateObj.getFullYear(), m = dateObj.getMonth(), d = dateObj.getDate(), w = dateObj.getDay();
+    const out = [];
+
+    // MLK Day: 3rd Monday of January
+    if (m === 0 && w === 1 && d >= 15 && d <= 21) {
+      out.push({
+        title: "Martin Luther King Jr. Day", titleBn: "মার্টিন লুথার কিং জুনিয়র দিবস",
+        countries: ["US"], countryText: "United States", countryTextBn: "যুক্তরাষ্ট্র",
+        type: "Federal Public Holiday", typeBn: "যুক্তরাষ্ট্রের জাতীয় ছুটি",
+        history: "Observed on the third Monday of January, honoring Dr. Martin Luther King Jr., leader of the peaceful U.S. Civil Rights Movement.",
+        historyBn: "জানুয়ারির তৃতীয় সোমবার বর্ণবাদবিরোধী অহিংস আন্দোলনের নেতা ড. মার্টিন লুথার কিং জুনিয়রের স্মরণে যুক্তরাষ্ট্রে এই দিবস পালিত হয়।"
+      });
+    }
+
+    // Easter Sunday
+    const easter = getEasterMonthDay(y);
+    if (m === easter.month && d === easter.day) {
+      out.push({
+        title: "Easter Sunday", titleBn: "ইস্টার সানডে",
+        countries: ["ALL","US","GB","AU","CA","FR","ES","DE","BR","IT"],
+        countryText: "Christian World & 100+ Countries", countryTextBn: "বিশ্বের ১০০+ দেশ",
+        type: "Major Christian Holiday", typeBn: "প্রধান খ্রিস্টীয় উৎসব",
+        history: "Celebrated since the early centuries of Christianity, Easter marks the resurrection of Jesus Christ and is the central feast of the Christian liturgical year.",
+        historyBn: "যিশুখ্রিস্টের পুনরুত্থান স্মরণে খ্রিস্টান বিশ্বের অন্যতম প্রধান ধর্মীয় উৎসব হিসেবে ইস্টার সানডে পালিত হয়।"
+      });
+    }
+
+    // Mother's Day: 2nd Sunday of May
+    if (m === 4 && w === 0 && d >= 8 && d <= 14) {
+      out.push({
+        title: "Mother's Day", titleBn: "বিশ্ব মা দিবস",
+        countries: ["ALL","US","BD","CA","AU","IN","JP","DE","BR"],
+        countryText: "80+ Countries Worldwide", countryTextBn: "বিশ্বের ৮০+ দেশ",
+        type: "Global Family Day", typeBn: "আন্তর্জাতিক মা দিবস",
+        history: "Initiated by Anna Jarvis in the United States in 1908 and made an official observance in 1914 to honor mothers and motherhood.",
+        historyBn: "মায়েদের প্রতি ভালোবাসা ও সম্মান জানাতে ১৯০৮ সালে যুক্তরাষ্ট্রে আনা জার্ভিস এই দিবসের সূচনা করেন, যা পরে বিশ্বব্যাপী মে মাসের দ্বিতীয় রবিবারে পালিত হয়।"
+      });
+    }
+
+    // Father's Day: 3rd Sunday of June
+    if (m === 5 && w === 0 && d >= 15 && d <= 21) {
+      out.push({
+        title: "Father's Day", titleBn: "বিশ্ব বাবা দিবস",
+        countries: ["ALL","US","GB","BD","CA","IN","JP","FR"],
+        countryText: "80+ Countries Worldwide", countryTextBn: "বিশ্বের ৮০+ দেশ",
+        type: "Global Family Day", typeBn: "আন্তর্জাতিক বাবা দিবস",
+        history: "Founded in 1910 by Sonora Smart Dodd in Washington to honor fathers and fatherhood, inspired by Mother's Day.",
+        historyBn: "১৯১০ সালে যুক্তরাষ্ট্রের সোনোরা স্মার্ট ডড বাবাদের অবদানকে সম্মান জানাতে জুন মাসের তৃতীয় রবিবারে বাবা দিবস চালু করেন।"
+      });
+    }
+
+    // Thanksgiving (USA): 4th Thursday of November
+    if (m === 10 && w === 4 && d >= 22 && d <= 28) {
+      out.push({
+        title: "Thanksgiving Day (USA)", titleBn: "থ্যাঙ্কসগিভিং ডে (যুক্তরাষ্ট্র)",
+        countries: ["US"], countryText: "United States", countryTextBn: "যুক্তরাষ্ট্র",
+        type: "Federal Public Holiday", typeBn: "যুক্তরাষ্ট্রের জাতীয় ছুটি",
+        history: "Rooted in the 1621 harvest feast shared by the Pilgrims and Wampanoag people in Plymouth, celebrated as a day of gratitude and family dinner.",
+        historyBn: "১৬২১ সালে আমেরিকার প্লাইমাউথে প্রথম ফসল তোলার কৃতজ্ঞতা উৎসব থেকে এর সূচনা। বর্তমানে কৃতজ্ঞতা প্রকাশ ও পারিবারিক ভোজের মাধ্যমে এটি পালিত হয়।"
+      });
+    }
+
+    return out;
+  }
+
+  // ==========================================
+  // 4. AUTO-TRANSLATION ENGINE
+  // ==========================================
+  const translateCache = (() => {
+    try { return JSON.parse(localStorage.getItem("gc_trans_cache") || "{}"); }
+    catch (e) { return {}; }
+  })();
+
+  async function autoTranslate(text, targetLang) {
+    if (!text || targetLang === "en" || targetLang === "bn") return text;
+    const key = targetLang + "::" + text;
+    if (translateCache[key]) return translateCache[key];
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Net");
+      const data = await res.json();
+      const out = (data[0] || []).map(p => p[0]).join("");
+      if (out) {
+        translateCache[key] = out;
+        try { localStorage.setItem("gc_trans_cache", JSON.stringify(translateCache)); } catch (e) {}
+        return out;
+      }
+    } catch (e) {}
+    return text;
+  }
+
+  async function ensureLanguagePack(lang) {
+    if (I18N[lang]) return I18N[lang];
+    const cacheKey = "gc_ui_pack_v3_" + lang;
+    try {
+      const saved = localStorage.getItem(cacheKey);
+      if (saved) { I18N[lang] = JSON.parse(saved); return I18N[lang]; }
+    } catch (e) {}
+
+    const base = I18N.en;
+    const pack = { ...base };
+    await Promise.all(Object.keys(base).map(async k => {
+      if (k === "langName") {
+        try {
+          const dn = new Intl.DisplayNames([lang], { type: "language" });
+          pack.langName = dn.of(lang.split("-")[0]) || lang.toUpperCase();
+        } catch (e) { pack.langName = lang.toUpperCase(); }
+      } else {
+        pack[k] = await autoTranslate(base[k], lang);
+      }
+    }));
+    I18N[lang] = pack;
+    try { localStorage.setItem(cacheKey, JSON.stringify(pack)); } catch (e) {}
+    return pack;
+  }
+
+  // ==========================================
+  // 5. ACCURATE BANGLA & HIJRI CONVERTERS (WITH FALLBACK)
+  // ==========================================
+  const BANGLA_MONTHS = ["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
+  const HIJRI_MONTHS_BN = ["মহররম","সফর","রবিউল আউয়াল","রবিউস সানি","জমাদিউল আউয়াল","জমাদিউস সানি","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"];
+  const HIJRI_MONTHS_EN = ["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Awwal","Jumada al-Thani","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"];
+  const BANGLA_DIGITS = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+  const ARABIC_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+
+  const toBnNum = n => String(n).replace(/\d/g, d => BANGLA_DIGITS[d]);
+  const toArNum = n => String(n).replace(/\d/g, d => ARABIC_DIGITS[d]);
+
+  function getBanglaDate(dateObj) {
+    const y = dateObj.getFullYear(), m = dateObj.getMonth(), d = dateObj.getDate();
+    let bYear, startUtc, falgunYear;
+    if (m > 3 || (m === 3 && d >= 14)) {
+      bYear = y - 593; startUtc = Date.UTC(y, 3, 14); falgunYear = y + 1;
+    } else {
+      bYear = y - 594; startUtc = Date.UTC(y - 1, 3, 14); falgunYear = y;
+    }
+    const isLeap = (falgunYear % 4 === 0 && falgunYear % 100 !== 0) || (falgunYear % 400 === 0);
+    const lengths = [31,31,31,31,31,31,30,30,30,30, isLeap ? 30 : 29, 30];
+    let diff = Math.floor((Date.UTC(y, m, d) - startUtc) / 86400000);
+    let bMonthIdx = 0;
+    for (let i = 0; i < 12; i++) {
+      if (diff < lengths[i]) { bMonthIdx = i; break; }
+      diff -= lengths[i];
+    }
+    return { day: diff + 1, monthIndex: bMonthIdx, monthName: BANGLA_MONTHS[bMonthIdx], year: bYear };
+  }
+
+  let hijriNumFormatter = null;
+  try {
+    hijriNumFormatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" });
+  } catch (e) {}
+  const hijriNameFormatters = {};
+
+  function getHijriDate(dateObj, offsetDays = 0, lang = "en") {
+    const shifted = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + offsetDays);
+    let day, monthNum, year;
+
+    if (hijriNumFormatter) {
+      try {
+        const parts = hijriNumFormatter.formatToParts(shifted);
+        day = parseInt(parts.find(p => p.type === "day")?.value || "0", 10);
+        monthNum = parseInt(parts.find(p => p.type === "month")?.value || "0", 10);
+        year = parseInt((parts.find(p => p.type === "year")?.value || "0").replace(/\D/g, ""), 10);
+      } catch (e) {}
+    }
+
+    if (!day || !monthNum || !year) {
+      // Mathematical Kuwaiti Islamic Fallback
+      const jd = Math.floor(Date.UTC(shifted.getFullYear(), shifted.getMonth(), shifted.getDate()) / 86400000) + 2440588;
+      let l = jd - 1948440 + 10632;
+      const n = Math.floor((l - 1) / 10631);
+      l = l - 10631 * n + 354;
+      const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+      l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+      monthNum = Math.floor((24 * l) / 709);
+      day = l - Math.floor((709 * monthNum) / 24);
+      year = 30 * n + j - 30;
+    }
+
+    let monthName = HIJRI_MONTHS_EN[(monthNum - 1 + 12) % 12];
+    if (lang === "bn") {
+      monthName = HIJRI_MONTHS_BN[(monthNum - 1 + 12) % 12];
+    } else if (lang !== "en") {
+      try {
+        if (!hijriNameFormatters[lang]) {
+          hijriNameFormatters[lang] = new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, { month: "long" });
+        }
+        monthName = hijriNameFormatters[lang].format(shifted);
+      } catch (e) {}
+    }
+    return { day, monthNum, monthName, year };
+  }
+
+  // ==========================================
+  // 6. COMBINED EVERGREEN EVENT RESOLVER
+  // ==========================================
+  const now = new Date();
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth();
+  let selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let activeCountry = "ALL";
+  let activeLang = "en";
+  let hijriOffset = 0;
+
+  const RTL_LANGS = ["ar","fa","ur","he","dv"];
+
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  function mmddKey(d) {
+    return `${String(d.getMonth() + 1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+
+  function getEventsForDate(d) {
+    const list = [];
+    const iso = dateKey(d);
+    const md = mmddKey(d);
+
+    // 1. Recurring Solar Events
+    if (RECURRING_SOLAR[md]) {
+      RECURRING_SOLAR[md].forEach(ev => {
+        if (ev.dynamicBanglaYear) {
+          const bYear = getBanglaDate(d).year;
+          list.push({
+            ...ev,
+            title: `Pahela Boishakh (Bangla New Year ${bYear})`,
+            titleBn: `পহেলা বৈশাখ (বাংলা নববর্ষ ${toBnNum(bYear)})`
+          });
+        } else {
+          list.push(ev);
+        }
+      });
+    }
+
+    // 2. Hijri Islamic Events (Dynamic every year!)
+    const hj = getHijriDate(d, hijriOffset, activeLang);
+    const hKey = `${hj.monthNum}-${hj.day}`;
+    if (HIJRI_EVENTS[hKey]) {
+      HIJRI_EVENTS[hKey].forEach(ev => list.push(ev));
+    }
+
+    // 3. Special Lunisolar (Chinese New Year, Diwali)
+    if (SPECIAL_YEAR_EVENTS[iso]) {
+      SPECIAL_YEAR_EVENTS[iso].forEach(k => list.push(SPECIAL_TEMPLATES[k]));
+    }
+
+    // 4. Algorithmic Floating Holidays (Easter, MLK, Mother's/Father's Day, Thanksgiving)
+    getFloatingEvents(d).forEach(ev => list.push(ev));
+
+    // Keep ALL world holidays visible; put selected country's holidays first!
+    if (activeCountry === "ALL") return list;
+    return list.sort((a, b) => {
+      const aMatch = a.countries.includes(activeCountry) ? 1 : 0;
+      const bMatch = b.countries.includes(activeCountry) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+  }
+
+  // ==========================================
+  // 7. RENDERING
+  // ==========================================
+  function updateClock() {
+    const t = new Date();
+    let h = t.getHours();
+    const m = String(t.getMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    const hStr = activeLang === "bn" ? toBnNum(h) : h;
+    const mStr = activeLang === "bn" ? toBnNum(m) : m;
+    document.getElementById("liveClock").innerHTML = `${hStr}:${mStr} <span class="ampm">${ampm}</span>`;
+  }
+
+  function getLocalizedDayList(type) {
+    const list = [];
+    for (let i = 0; i < 7; i++) {
+      const ref = new Date(2027, 0, 3 + i);
+      try { list.push(new Intl.DateTimeFormat(activeLang, { weekday: type }).format(ref)); }
+      catch (e) { list.push(new Intl.DateTimeFormat("en", { weekday: type }).format(ref)); }
+    }
+    return list;
+  }
+
+  function getLocalizedMonthName(y, m) {
+    try { return new Intl.DateTimeFormat(activeLang, { month: "long" }).format(new Date(y, m, 1)).toUpperCase(); }
+    catch (e) { return new Intl.DateTimeFormat("en", { month: "long" }).format(new Date(y, m, 1)).toUpperCase(); }
+  }
+
+  async function renderAll() {
+    const t = await ensureLanguagePack(activeLang);
+    const shell = document.getElementById("appShell");
+    if (RTL_LANGS.includes(activeLang)) shell.classList.add("rtl");
+    else shell.classList.remove("rtl");
+
+    const yearDisplay = activeLang === "bn" ? toBnNum(viewYear) : viewYear;
+    document.getElementById("uiAppTitle").textContent = `${t.appTitleBase} ${yearDisplay}`;
+    document.title = `${t.appTitleBase} ${yearDisplay}`;
+
+    document.getElementById("btnJumpToday").textContent = t.todayBtn;
+    document.getElementById("uiEventsHeader").textContent = t.eventsHeader;
+    document.getElementById("btnQuickHistory").textContent = t.whyBtn;
+    document.getElementById("hijriOffsetLabel").textContent = (hijriOffset > 0 ? "+" : "") + hijriOffset;
+
+    document.getElementById("historyModalTitle").textContent = t.historyModalTitle;
+    document.getElementById("countryModalTitle").textContent = t.countryModalTitle;
+    document.getElementById("countryModalHint").textContent = t.countryModalHint;
+    document.getElementById("countrySearchInput").placeholder = t.countrySearchPh;
+    document.getElementById("searchModalTitle").textContent = t.searchModalTitle;
+    document.getElementById("holidaySearchInput").placeholder = t.searchPh;
+    document.getElementById("yearModalTitle").textContent = t.yearModalTitle;
+
+    const cObj = COUNTRIES.find(c => c.code === activeCountry) || COUNTRIES[0];
+    document.getElementById("uiSelectedCountry").textContent = activeCountry === "ALL" ? t.allCountries : `${cObj.flag} ${cObj.name}`;
+    document.getElementById("uiSelectedLang").textContent = t.langName;
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (t[k]) el.textContent = t[k];
+    });
+
+    updateClock();
+    await renderHero(t);
+    renderCalendar();
+    await renderEvents(t);
+  }
+
+  async function renderHero(t) {
+    const daysFull = getLocalizedDayList("long");
+    const dayName = daysFull[selectedDate.getDay()];
+    const monthName = getLocalizedMonthName(selectedDate.getFullYear(), selectedDate.getMonth());
+    const dNum = activeLang === "bn" ? toBnNum(selectedDate.getDate()) : selectedDate.getDate();
+    const yNum = activeLang === "bn" ? toBnNum(selectedDate.getFullYear()) : selectedDate.getFullYear();
+    document.getElementById("heroEngDate").textContent = `${dayName}, ${monthName} ${dNum}, ${yNum}`;
+
+    const bn = getBanglaDate(selectedDate);
+    const hj = getHijriDate(selectedDate, hijriOffset, activeLang);
+    const hjDay = activeLang === "bn" ? toBnNum(hj.day) : hj.day;
+    const hjYear = activeLang === "bn" ? toBnNum(hj.year) : hj.year;
+    const hjLabel = activeLang === "bn" ? "হিজরি" : "Hijri";
+
+    document.getElementById("heroSubDates").textContent =
+      `বাংলা: ${toBnNum(bn.day)} ${bn.monthName} ${toBnNum(bn.year)}  |  ${hjLabel}: ${hjDay} ${hj.monthName} ${hjYear}`;
+
+    const evs = getEventsForDate(selectedDate);
+    const pill = document.getElementById("heroHolidayPill");
+    if (evs.length > 0) {
+      let evTitle = evs[0].title;
+      if (activeLang === "bn" && evs[0].titleBn) evTitle = evs[0].titleBn;
+      else if (activeLang !== "en") evTitle = await autoTranslate(evs[0].title, activeLang);
+      pill.textContent = `🎉 ${t.globalHoliday}: ${evTitle}`;
+    } else {
+      pill.textContent = t.whyBtn;
+    }
+  }
+
+  function renderCalendar() {
+    const yText = activeLang === "bn" ? toBnNum(viewYear) : viewYear;
+    document.getElementById("monthMainTitle").textContent = `${getLocalizedMonthName(viewYear, viewMonth)} ${yText} ▾`;
+
+    const firstDay = new Date(viewYear, viewMonth, 1);
+    const lastDay = new Date(viewYear, viewMonth + 1, 0);
+    const bnStart = getBanglaDate(firstDay);
+    const bnEnd = getBanglaDate(lastDay);
+    const hjStart = getHijriDate(firstDay, hijriOffset, activeLang);
+    const hjEnd = getHijriDate(lastDay, hijriOffset, activeLang);
+
+    document.getElementById("monthSubTitle").textContent =
+      `${bnStart.monthName}-${bnEnd.monthName} ${toBnNum(bnEnd.year)} | ${hjStart.monthName} - ${hjEnd.monthName} ${activeLang === "bn" ? toBnNum(hjEnd.year) : hjEnd.year}`;
+
+    const wRow = document.getElementById("weekdaysRow");
+    wRow.innerHTML = "";
+    getLocalizedDayList("short").forEach((lbl, idx) => {
+      const div = document.createElement("div");
+      div.className = "weekday" + (idx === 0 ? " sun" : idx === 5 ? " fri" : "");
+      div.textContent = lbl;
+      wRow.appendChild(div);
+    });
+
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+    const startWeekday = firstDay.getDay();
+    const totalDays = lastDay.getDate();
+    const todayKey = dateKey(new Date());
+    const selKey = dateKey(selectedDate);
+
+    for (let i = 0; i < startWeekday; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= totalDays; d++) {
+      const cellDate = new Date(viewYear, viewMonth, d);
+      const k = dateKey(cellDate);
+      const bn = getBanglaDate(cellDate);
+      const hj = getHijriDate(cellDate, hijriOffset, activeLang);
+      const evs = getEventsForDate(cellDate);
+
+      const cell = document.createElement("div");
+      let cls = "day-cell";
+      if (evs.length > 0) cls += " has-event";
+      if (k === todayKey) cls += " is-today";
+      if (k === selKey) cls += " selected";
+      cell.className = cls;
+
+      const marker = evs.length > 0 ? (k === selKey ? `<span class="event-marker">⭐</span>` : `<span class="dot"></span>`) : "";
+      const mainNum = activeLang === "bn" ? toBnNum(d) : d;
+
+      cell.innerHTML = `
+        <div class="day-top"><span class="eng-num">${mainNum}</span>${marker}</div>
+        <div class="day-bottom"><span>${toBnNum(bn.day)}</span><span>${toArNum(hj.day)}</span></div>
+      `;
+      cell.onclick = () => { selectedDate = cellDate; renderAll(); };
+      grid.appendChild(cell);
+    }
+  }
+
+  async function renderEvents(t) {
+    const box = document.getElementById("eventsContainer");
+    const evs = getEventsForDate(selectedDate);
+
+    if (evs.length === 0) {
+      box.innerHTML = `<div class="no-event-box">${t.noEvents}</div>`;
+      return;
+    }
+
+    const itemsHtml = await Promise.all(evs.map(async ev => {
+      let title = ev.title, type = ev.type, cText = ev.countryText;
+      if (activeLang === "bn") {
+        title = ev.titleBn || ev.title;
+        type = ev.typeBn || ev.type;
+        cText = ev.countryTextBn || ev.countryText;
+      } else if (activeLang !== "en") {
+        [title, type, cText] = await Promise.all([
+          autoTranslate(ev.title, activeLang),
+          autoTranslate(ev.type, activeLang),
+          autoTranslate(ev.countryText, activeLang)
+        ]);
+      }
+      return `
+        <div class="event-item">
+          <div class="event-name">🎉 ${title}</div>
+          <div class="event-meta">🏷️ ${type}</div>
+          <div class="country-tags"><span class="country-tag">🌍 ${cText}</span></div>
+        </div>
+      `;
+    }));
+    box.innerHTML = itemsHtml.join("");
+  }
+
+  // ==========================================
+  // 8. MODALS, YEAR JUMP & SEARCH
+  // ==========================================
+  function openModal(id) {
+    document.getElementById(id).classList.add("open");
+    document.getElementById("threeDotMenu").classList.remove("open");
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  async function showWhyThisDay() {
+    const t = I18N[activeLang] || I18N.en;
+    const evs = getEventsForDate(selectedDate);
+    const body = document.getElementById("historyModalContent");
+    const k = dateKey(selectedDate);
+
+    openModal("modalHistory");
+
+    if (evs.length === 0) {
+      body.innerHTML = `<div class="history-body"><b>📅 ${k}</b><br><br>${t.noHistoryDetail}</div>`;
+      return;
+    }
+
+    if (activeLang !== "en" && activeLang !== "bn") {
+      body.innerHTML = `<div class="history-body">${t.translating}</div>`;
+    }
+
+    const htmlList = await Promise.all(evs.map(async ev => {
+      let title = ev.title, cText = ev.countryText, hist = ev.history;
+      if (activeLang === "bn") {
+        title = ev.titleBn || ev.title;
+        cText = ev.countryTextBn || ev.countryText;
+        hist = ev.historyBn || ev.history;
+      } else if (activeLang !== "en") {
+        [title, cText, hist] = await Promise.all([
+          autoTranslate(ev.title, activeLang),
+          autoTranslate(ev.countryText, activeLang),
+          autoTranslate(ev.history, activeLang)
+        ]);
+      }
+      return `
+        <div style="margin-bottom:14px;">
+          <h4 style="color:#14365c; margin-bottom:4px;">🎉 ${title}</h4>
+          <p style="font-size:12px; color:#5f6c7b; margin-bottom:8px;">🌍 ${cText}</p>
+          <div class="history-body">${hist}</div>
+        </div>
+      `;
+    }));
+    body.innerHTML = htmlList.join("");
+  }
+
+  function openCountryModal() {
+    document.getElementById("countrySearchInput").value = "";
+    renderCountryOptions("");
+    openModal("modalCountry");
+  }
+
+  function renderCountryOptions(filterText) {
+    const container = document.getElementById("countryListContainer");
+    const q = filterText.toLowerCase();
+    const list = COUNTRIES.filter(c => c.name.toLowerCase().includes(q));
+
+    container.innerHTML = list.map(c => {
+      const isAct = c.code === activeCountry ? "active" : "";
+      let langTag = c.lang.toUpperCase();
+      if (I18N[c.lang]) langTag = I18N[c.lang].langName;
+      return `
+        <div class="country-option ${isAct}" onclick="selectCountryWithAd('${c.code}','${c.lang}','${c.name.replace(/'/g,"")}')">
+          <span>${c.flag} ${c.name}</span>
+          <span style="font-size:11px; color:#14365c;">${langTag} 🎬</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  let pendingSelection = null;
+
+  function selectCountryWithAd(code, lang, name) {
+    closeModal("modalCountry");
+    pendingSelection = { code, lang, name };
+
+    // Inside Android APK: trigger real Unity Rewarded Video Ad
+    if (window.AndroidBridge && typeof window.AndroidBridge.showRewardedAd === "function") {
+      openModal("modalAdSim");
+      document.getElementById("adSimText").textContent = `Loading ad for ${name}...`;
+      document.getElementById("adCountdown").textContent = "⏳";
+      window.AndroidBridge.showRewardedAd();
+      return;
+    }
+
+    // Inside PC Browser (Firefox/Chrome): run preview countdown
+    openModal("modalAdSim");
+    document.getElementById("adSimText").textContent = `${name}`;
+    let sec = 3;
+    document.getElementById("adCountdown").textContent = sec;
+
+    const timer = setInterval(async () => {
+      sec--;
+      document.getElementById("adCountdown").textContent = sec;
+      if (sec <= 0) {
+        clearInterval(timer);
+        await window.onUnityAdComplete(true);
+      }
+    }, 650);
+  }
+
+  window.onUnityAdComplete = async function(success) {
+    if (pendingSelection) {
+      activeCountry = pendingSelection.code;
+      activeLang = pendingSelection.lang;
+      pendingSelection = null;
+      await renderAll();
+    }
+    closeModal("modalAdSim");
+  };
+
+  // Hide browser dummy banner box when running inside real Android APK (native Banner sits below WebView)
+  if (window.AndroidBridge) {
+    const dummyBanner = document.querySelector(".banner-ad-zone");
+    const shell = document.getElementById("appShell");
+    if (dummyBanner) dummyBanner.style.display = "none";
+    if (shell) shell.style.paddingBottom = "12px";
+  }
+
+  function renderSearchResults(q) {
+    const container = document.getElementById("searchResultsContainer");
+    const query = q.trim().toLowerCase();
+    let html = "";
+
+    // Scan all days of currently viewed year so Hijri/Floating/Solar all appear!
+    for (let m = 0; m < 12; m++) {
+      const daysInM = new Date(viewYear, m + 1, 0).getDate();
+      for (let d = 1; d <= daysInM; d++) {
+        const dt = new Date(viewYear, m, d);
+        const k = dateKey(dt);
+        const evs = getEventsForDate(dt);
+        evs.forEach(ev => {
+          const text = `${k} ${ev.title} ${ev.titleBn || ""} ${ev.countryText} ${ev.countryTextBn || ""}`.toLowerCase();
+          if (!query || text.includes(query)) {
+            const titleShow = activeLang === "bn" ? (ev.titleBn || ev.title) : ev.title;
+            const countryShow = activeLang === "bn" ? (ev.countryTextBn || ev.countryText) : ev.countryText;
+            html += `
+              <div class="country-option" onclick="jumpToDate('${k}')">
+                <div>
+                  <div style="font-size:13px; color:#14365c;">${titleShow}</div>
+                  <div style="font-size:11px; color:#5f6c7b;">📅 ${k} • ${countryShow}</div>
+                </div>
+                <span>➔</span>
+              </div>
+            `;
+          }
+        });
+      }
+    }
+    container.innerHTML = html || `<p style="font-size:13px; color:#5f6c7b; text-align:center;">No results found in ${viewYear}.</p>`;
+  }
+
+  function jumpToDate(isoStr) {
+    const [y, m, d] = isoStr.split("-").map(Number);
+    viewYear = y; viewMonth = m - 1; selectedDate = new Date(y, m - 1, d);
+    closeModal("modalSearch");
+    renderAll();
+  }
+
+  function openYearModal() {
+    document.getElementById("customYearInput").value = viewYear;
+    const grid = document.getElementById("quickYearsGrid");
+    const years = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2035, 2040];
+    grid.innerHTML = years.map(yr => `
+      <div class="year-chip ${yr === viewYear ? 'active' : ''}" onclick="setYear(${yr})">${activeLang === "bn" ? toBnNum(yr) : yr}</div>
+    `).join("");
+    openModal("modalYear");
+  }
+
+  function setYear(yr) {
+    if (yr < 1950 || yr > 2100) return;
+    viewYear = yr;
+    selectedDate = new Date(viewYear, viewMonth, 1);
+    closeModal("modalYear");
+    renderAll();
+  }
+
+  // Event Listeners
+  document.getElementById("btnMenu").onclick = e => {
+    e.stopPropagation();
+    document.getElementById("threeDotMenu").classList.toggle("open");
+  };
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#threeDotMenu") && !e.target.closest("#btnMenu")) {
+      document.getElementById("threeDotMenu").classList.remove("open");
+    }
+  });
+
+  document.getElementById("prevMonth").onclick = () => {
+    viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderAll();
+  };
+  document.getElementById("nextMonth").onclick = () => {
+    viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderAll();
+  };
+  document.getElementById("btnJumpToday").onclick = () => {
+    const t = new Date();
+    viewYear = t.getFullYear(); viewMonth = t.getMonth();
+    selectedDate = new Date(viewYear, viewMonth, t.getDate());
+    renderAll();
+  };
+
+  document.getElementById("monthTitleBox").onclick = openYearModal;
+  document.getElementById("menuJumpYear").onclick = openYearModal;
+  document.getElementById("btnGoCustomYear").onclick = () => {
+    const val = parseInt(document.getElementById("customYearInput").value, 10);
+    if (!isNaN(val)) setYear(val);
+  };
+
+  document.getElementById("btnQuickHistory").onclick = showWhyThisDay;
+  document.getElementById("heroHolidayPill").onclick = showWhyThisDay;
+  document.getElementById("menuWhyDay").onclick = showWhyThisDay;
+
+  document.getElementById("btnCountrySelect").onclick = openCountryModal;
+  document.getElementById("btnLangSelect").onclick = openCountryModal;
+  document.getElementById("menuCountryLang").onclick = openCountryModal;
+
+  document.getElementById("countrySearchInput").oninput = e => renderCountryOptions(e.target.value);
+
+  document.getElementById("btnSearch").onclick = () => {
+    document.getElementById("holidaySearchInput").value = "";
+    renderSearchResults("");
+    openModal("modalSearch");
+  };
+  document.getElementById("holidaySearchInput").oninput = e => renderSearchResults(e.target.value);
+
+  document.getElementById("menuHijriAdjust").onclick = () => {
+    hijriOffset = hijriOffset >= 2 ? -2 : hijriOffset + 1;
+    renderAll();
+  };
+
+  document.getElementById("menuAbout").onclick = () => {
+    const t = I18N[activeLang] || I18N.en;
+    document.getElementById("historyModalTitle").textContent = t.aboutTitle;
+    document.getElementById("historyModalContent").innerHTML = `<div class="history-body">${t.aboutBody}</div>`;
+    openModal("modalHistory");
+  };
+
+  updateClock();
+  setInterval(updateClock, 15000);
+  renderAll();
+</script>
+</body>
+</html>
