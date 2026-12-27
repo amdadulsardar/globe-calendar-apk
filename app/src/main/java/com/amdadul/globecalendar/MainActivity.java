@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -80,6 +81,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, bannerHeightPx);
         bannerContainer.setLayoutParams(bannerParams);
         bannerContainer.setBackgroundColor(Color.parseColor("#1A202C"));
+        bannerContainer.setVisibility(View.GONE); // Hide empty black box until banner actually loads
 
         root.addView(webView);
         root.addView(bannerContainer);
@@ -243,16 +245,21 @@ public class MainActivity extends Activity {
                 Gravity.CENTER);
         bannerView.setLayoutParams(lp);
         bannerView.setListener(new BannerView.IListener() {
-            @Override public void onBannerLoaded(BannerView bannerAdView) {}
+            @Override
+            public void onBannerLoaded(BannerView bannerAdView) {
+                runOnUiThread(() -> bannerContainer.setVisibility(View.VISIBLE));
+            }
+
             @Override public void onBannerShown(BannerView bannerAdView) {}
             @Override public void onBannerClick(BannerView bannerAdView) {}
             @Override public void onBannerLeftApplication(BannerView bannerAdView) {}
 
             @Override
             public void onBannerFailedToLoad(BannerView bannerAdView, BannerErrorInfo errorInfo) {
+                runOnUiThread(() -> bannerContainer.setVisibility(View.GONE));
                 mainHandler.postDelayed(() -> {
                     if (isInternetAvailable()) loadBannerAd();
-                }, 10000);
+                }, 15000);
             }
         });
         bannerContainer.addView(bannerView);
